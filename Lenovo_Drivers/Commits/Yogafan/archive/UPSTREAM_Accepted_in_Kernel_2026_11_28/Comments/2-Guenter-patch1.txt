@@ -1,0 +1,32 @@
+All of lore.kernel.org help / color / mirror / Atom feed
+From: Guenter Roeck <linux@roeck-us.net>
+To: Sergio Melas <sergiomelas@gmail.com>
+Cc: linux-hwmon@vger.kernel.org, linux-kernel@vger.kernel.org
+Subject: Re: [PATCH 1/2] hwmon: (yogafan) Support more than two fans and add 3rd fan for Legion Pro 7 16AFR10H
+Date: Fri, 27 Nov 2026 11:30:44 -0800 [thread overview]
+Message-ID: <d67c8d8e-89d4-40d9-b41a-4d127ba1ea83@roeck-us.net> (raw)
+In-Reply-To: <20261127052841.492895-2-sergiomelas@gmail.com>
+
+On Fri, Nov 27, 2026 at 06:28:40AM +0100, Sergio Melas wrote:
+> Expand struct yogafan_config.paths from 2 entries to MAX_FANS (8) so
+> laptops with more than two fans can be configured, matching struct
+> yoga_fan_data.
+> > Update the Lenovo Legion Pro 7 16AFR10H (83RU) configuration to include
+> its third 8-bit tachometer field (\_SB.PCI0.LPC0.EC0.FASF, EC offset 0x04)
+> and update Documentation/hwmon/yogafan.rst accordingly.
+> > Signed-off-by: Sergio Melas <sergiomelas@gmail.com>
+
+Applied. 
+Thanks,
+Guenter
+next prev parent replyother threads:[~2026-11-27 19:30 UTC|newest]
+Thread overview: 6+ messages / expand[flat|nested] mbox.gz Atom feed top
+2026-11-27 5:28 [PATCH 0/2] hwmon: (yogafan) Support >2 fans and add additional Lenovo laptops Sergio Melas
+2026-11-27 5:28 ` [PATCH 1/2] hwmon: (yogafan) Support more than two fans and add 3rd fan for Legion Pro 7 16AFR10H Sergio Melas
+2026-11-27 19:30 ` Guenter Roeck [this message]
+2026-11-27 5:28 ` [PATCH 2/2] hwmon: (yogafan) Add support for additional Lenovo laptops Sergio Melas
+2026-11-27 19:31 ` Guenter Roeck
+2026-11-27 5:31 ` [PATCH 0/2] hwmon: (yogafan) Support >2 fans and add " sashiko-bot
+Reply instructions: You may reply publicly to this message via plain-text email using any one of the following methods: * Save the following mbox file, import it into your mail client, and reply-to-all from there: mbox Avoid top-posting and favor interleaved quoting: https://en.wikipedia.org/wiki/Posting_style#Interleaved_style * Reply using the --to, --cc, and --in-reply-to switches of git-send-email(1): git send-email \ --in-reply-to=d67c8d8e-89d4-40d9-b41a-4d127ba1ea83@roeck-us.net \ --to=linux@roeck-us.net \ --cc=linux-hwmon@vger.kernel.org \ --cc=linux-kernel@vger.kernel.org \ --cc=sergiomelas@gmail.com \ /path/to/YOUR_REPLY https://kernel.org/pub/software/scm/git/docs/git-send-email.html * If your mail client supports setting the In-Reply-To header via mailto: links, try the mailto: link
+Be sure your reply has a
+Subject: header at the top and a blank line before the message body.This is an external index of several public inboxes, see mirroring instructions on how to clone and mirror all data and code used by this external index.

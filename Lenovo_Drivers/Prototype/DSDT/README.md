@@ -1,17 +1,17 @@
 # Lenovo ACPI DSDT Archive & Contribution Guide
 
-> **Maintainer:** Sergio Melas (`sergiomelas@gmail.com`) | **Master Database:** [`../PSREF/yogafan_v3_quirks_database.ods`](../PSREF/yogafan_v3_quirks_database.ods)
+> **Maintainer:** Sergio Melas (`sergiomelas@gmail.com`) | **Master Database:** [`../PSREF/yogafan_v3_quirks_database.ods`](../PSREF/yogafan_v3_quirks_database.ods) | **Upstream Roadmap:** [`../../ROADMAP.md`](../../ROADMAP.md)
 
 ---
 
-## Archive Structure
+## Archive Structure (98 Audited Dumps)
 
-| Folder | Meaning |
-|---|---|
-| [`_Added/`](_Added/) | Verified DSDTs for models already supported in mainline / `hwmon-next` `yogafan.c` |
-| [`_To add/`](_To%20add/) | Verified compatible EC tachometer registers — queued for `yogafan.c` upstream patches |
-| [`_To explore/`](_To%20explore/) | Incomplete or mismatched dumps awaiting follow-up EC SSDT / DSDT |
-| [`_Not Compatible/`](_Not%20Compatible/) | Verified incompatible with `yogafan` EC driver (WMI-only `lenovo-wmi-other`, fanless, or no ACPI tachometer) |
+| Folder | Count | Meaning |
+|---|:---:|---|
+| [`_Added/`](_Added/) | 20 | Verified DSDTs for models already supported in mainline / `hwmon-next` `yogafan.c` |
+| [`_To add/`](_To%20add/) | 52 | Verified compatible EC tachometer registers — queued in [`ROADMAP.md`](../../ROADMAP.md) (Waves 1A–3) |
+| [`_To explore/`](_To%20explore/) | 1 | Incomplete or mismatched dumps awaiting follow-up EC SSDT / DSDT |
+| [`_Not Compatible/`](_Not%20Compatible/) | 25 | Verified incompatible with `yogafan` EC driver (`thinkpad_acpi`, WMI-only `lenovo-wmi-other`, fanless, or no ACPI tachometer) |
 
 > [!NOTE]
 > Modern Legion and LOQ laptops with Lenovo WMI fan interfaces are handled natively by the official `lenovo-wmi-other` driver.
@@ -62,6 +62,9 @@
    ```
 
 ## How to Submit Your Data
+
+> [!TIP]
+> Check the **[Upstream Roadmap (`../../ROADMAP.md`)](../../ROADMAP.md)** first — if your laptop is already verified in Waves 1A–3, you can help accelerate upstream submission by testing `yogafan.ko` locally and providing a `Tested-by:` report!
 
 1. Open a new GitHub Issue titled: `[DSDT Entry] <Your Laptop Model Name>`
 2. Attach `dsdt.dat` (or a zip with `dsdt.dat` + `ssdt*.dat`).

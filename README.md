@@ -9,18 +9,20 @@
 > **Author & Maintainer:** Sergio Melas (`sergiomelas@gmail.com`) | © 2023–2026 | Released under GPL-2.0
 >
 > [![License: GPL v2](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-> [![Mainline Kernel: Linux 7.1+ / hwmon-next](https://img.shields.io/badge/Mainline_Kernel-Linux_7.1%2B_%7C_hwmon--next-brightgreen.svg)](Lenovo_Drivers/Commits/Yogafan/Next_in_Kernel/yogafan.c)
-> [![Release: V1.4](https://img.shields.io/badge/Release-V1.4_%282--Patch_Series_%2B_929_x86_DB%29-blue.svg)](#v14--2026-11-27)
-> [![PSREF Database: 929 x86 Models](https://img.shields.io/badge/PSREF_Database-929_x86_Models-informational.svg)](Lenovo_Drivers/Prototype/PSREF/README.md)
-> [![DSDT Archive: 10 Added • 42 Verified To Add](https://img.shields.io/badge/DSDT_Archive-10_Added_%E2%80%A2_42_To_Add-blueviolet.svg)](Lenovo_Drivers/Prototype/DSDT/README.md)
+> [![Mainline Kernel: Linux 7.1+ / hwmon-next](https://img.shields.io/badge/Mainline_Kernel-Linux_7.1%2B_%7C_hwmon--next-brightgreen.svg)](Lenovo_Drivers/Commits/Yogafan/Current_in_Kernel/yogafan.c)
+> [![Release: V1.4](https://img.shields.io/badge/Release-V1.4_%282--Patch_Series_%2B_945_x86_DB%29-blue.svg)](#v14--2026-11-27)
+> [![PSREF Database: 945 x86 Models](https://img.shields.io/badge/PSREF_Database-945_x86_Models-informational.svg)](Lenovo_Drivers/Prototype/PSREF/README.md)
+> [![DSDT Archive: 20 Added • 43 Verified To Add](https://img.shields.io/badge/DSDT_Archive-20_Added_%E2%80%A2_43_To_Add-blueviolet.svg)](Lenovo_Drivers/Prototype/DSDT/README.md)
+> [![Upstream Roadmap: Waves 1–3](https://img.shields.io/badge/Upstream_Roadmap-43_Models_Queued_%28Waves_1--3%29-orange.svg)](Lenovo_Drivers/ROADMAP.md)
 
 ---
 
 ## 📖 Documentation & Repository Index
 
-**Quick Navigation:** [Contribute DSDT](#how-to-contribute-your-hardware) • [Quick Start (`yogafan.ko`)](#quick-start-build--install-only-the-yogafan-module-out-of-tree) • [Debian Kernel Builder](#debian-package-creation-from-upstream) • [Post-Install Guide](#lenovo-specific-post-installation-guide-updated-2026) • [References](#references) • [Changelog](#changelog)
+**Quick Navigation:** [Upstream Roadmap](Lenovo_Drivers/ROADMAP.md) • [Contribute DSDT](#how-to-contribute-your-hardware) • [Quick Start (`yogafan.ko`)](#quick-start-build--install-only-the-yogafan-module-out-of-tree) • [Debian Kernel Builder](#debian-package-creation-from-upstream) • [Post-Install Guide](#lenovo-specific-post-installation-guide-updated-2026) • [References](#references) • [Changelog](#changelog)
 
 ### Repository Guides
+- 🧭 [Upstream Roadmap & Hardware Verification Waves — 20 Added • 43 Queued (`ROADMAP.md`)](Lenovo_Drivers/ROADMAP.md)
 - 🚀 [Upstream Patching, Rebase & `git send-email` Guide (`UPSTREAM_PATCH_GUIDE.md`)](Lenovo_Drivers/Commits/UPSTREAM_PATCH_GUIDE.md)
 - ⚙️ [Out-of-Tree Module Toolchain — `Prepare.sh` / `Test.sh` / `Deploy.sh` (`Tools/Toolchain/README.md`)](Tools/Toolchain/README.md)
 - 🤖 [Official Sashiko AI Kernel Reviewer Local Guide (`SASHIKO_HOWTO.md`)](Tools/SasHiko/SASHIKO_HOWTO.md)
@@ -45,7 +47,10 @@ The open-source `yogafan` hardware abstraction layer maps Embedded Controller (E
 
 ### How to Contribute Your Hardware
 
-Every Lenovo line utilizes slightly different Embedded Controller (EC) offsets for thermal registers and fan telemetry. Help us safely map your device:
+> [!TIP]
+> **Check the [Upstream Roadmap (`Lenovo_Drivers/ROADMAP.md`)](Lenovo_Drivers/ROADMAP.md) first!** We already have **20 models upstream (`hwmon-next`)** and **43 verified models queued across Waves 1–3**. If your laptop is already listed in Waves 1–3, you can help accelerate upstream submission by testing `yogafan.ko` locally and sharing your `dmidecode` + `sensors` output for a **`Tested-by:`** tag!
+
+Every Lenovo line utilizes slightly different Embedded Controller (EC) offsets for thermal registers and fan telemetry. If your laptop is **not yet in the Roadmap**, help us safely map your device:
 
 1. **Extract your DSDT binary table:**
    - **Linux (Debian / Ubuntu / Fedora):**
@@ -74,7 +79,7 @@ Every Lenovo line utilizes slightly different Embedded Controller (EC) offsets f
 3. **Open a GitHub Issue:**
    - File an issue under `[DSDT Entry] <Your Laptop Model>` and attach your `dsdt.dat` along with your extracted Family and Product metadata.
 
-**Need step-by-step help?** Check the full Linux and portable Windows walkthroughs in [`Lenovo_Drivers/Prototype/DSDT/`](Lenovo_Drivers/Prototype/DSDT/).
+**Need step-by-step help?** Follow the full Linux & Windows extraction and submission guide in [`Lenovo_Drivers/Prototype/DSDT/README.md`](Lenovo_Drivers/Prototype/DSDT/README.md).
 
 *Heartfelt thanks to our community pioneers for DSDT sharing: **Phani Pavan Kambhampati**, **unlockxiaom**, **PenPenIsGod**.*
 

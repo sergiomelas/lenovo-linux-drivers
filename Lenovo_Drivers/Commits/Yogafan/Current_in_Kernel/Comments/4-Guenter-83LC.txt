@@ -1,0 +1,42 @@
+All of lore.kernel.org help / color / mirror / Atom feed
+From: Guenter Roeck <linux@roeck-us.net>
+To: KuwaLee <kuwaleecross@gmail.com>
+Cc: Sergio Melas <sergiomelas@gmail.com>, linux-hwmon@vger.kernel.org
+Subject: Re: [PATCH] hwmon: (yogafan) Add support for Lenovo Yoga 9 2-in-1 14ILL10
+Date: Fri, 27 Nov 2026 11:29:07 -0800 [thread overview]
+Message-ID: <350dea66-53da-4683-a39f-bfa71cbea6b0@roeck-us.net> (raw)
+In-Reply-To: <20261120230744.34942-1-kuwaleecross@gmail.com>
+
+On Sat, Nov 21, 2026 at 07:07:44AM +0800, KuwaLee wrote: >
+From: LI-JIA-EN <kuwaleecross@gmail.com>
+> > The Lenovo Yoga 9 2-in-1 14ILL10 (DMI product name 83LC) currently
+> matches the generic "Yoga" quirk, which looks up
+> \_SB.PCI0.LPC0.EC0.FANS. That object does not exist on this Intel
+> Lunar Lake platform, so probe fails with -ENODEV and no hwmon device
+> is registered.
+> > The DSDT exposes two 8-bit fan tachometer fields in the EC0 namespace,
+> used by the vendor WMI fan speed queries (feature IDs 0x04030001 and
+> 0x04030002) with a multiplier of 100:
+> > \_SB.PC00.LPCB.EC0.FANS (fan 1, EC offset 0x06)
+> \_SB.PC00.LPCB.EC0.FA2S (fan 2, EC offset 0x03)
+> > This is the same layout as the Yoga Pro 9 16IMH9 (83DN), so reuse
+> yoga_pro_83dn_cfg and add a DMI entry matching product name 83LC
+> ahead of the generic Yoga entry. Document the model in the reference
+> table.
+> > Tested on a Yoga 9 2-in-1 14ILL10 (BIOS Q9CN31WW): both fans read 0 RPM
+> when idle and rise to a few thousand RPM under CPU load.
+> > Signed-off-by: LI-JIA-EN <kuwaleecross@gmail.com>
+> Acked-by: Sergio Melas <sergiomelas@gmail.com>
+
+Applied. 
+Thanks,
+Guenter
+prev parent replyother threads:[~2026-11-27 19:29 UTC|newest]
+Thread overview: 4+ messages / expand[flat|nested] mbox.gz Atom feed top
+2026-11-20 23:07 [PATCH] hwmon: (yogafan) Add support for Lenovo Yoga 9 2-in-1 14ILL10 KuwaLee
+2026-11-20 23:11 ` sashiko-bot
+2026-11-27 5:14 ` Sergio Melas
+2026-11-27 19:29 ` Guenter Roeck [this message]
+Reply instructions: You may reply publicly to this message via plain-text email using any one of the following methods: * Save the following mbox file, import it into your mail client, and reply-to-all from there: mbox Avoid top-posting and favor interleaved quoting: https://en.wikipedia.org/wiki/Posting_style#Interleaved_style * Reply using the --to, --cc, and --in-reply-to switches of git-send-email(1): git send-email \ --in-reply-to=350dea66-53da-4683-a39f-bfa71cbea6b0@roeck-us.net \ --to=linux@roeck-us.net \ --cc=kuwaleecross@gmail.com \ --cc=linux-hwmon@vger.kernel.org \ --cc=sergiomelas@gmail.com \ /path/to/YOUR_REPLY https://kernel.org/pub/software/scm/git/docs/git-send-email.html * If your mail client supports setting the In-Reply-To header via mailto: links, try the mailto: link
+Be sure your reply has a
+Subject: header at the top and a blank line before the message body.This is an external index of several public inboxes, see mirroring instructions on how to clone and mirror all data and code used by this external index.

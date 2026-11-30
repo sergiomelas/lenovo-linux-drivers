@@ -1,0 +1,7 @@
+Model: Lenovo B5400
+System Family: B5400
+System Product Name: 80B6QB0 (MT: 80B6)
+Source: GitHub Issue #5 (@PenPenIsGod)
+URL: https://github.com/sergiomelas/lenovo-linux-drivers/issues/5
+Files: dsdt.dat, dsdt.dsl
+Forensic Audit: Not Compatible (yogafan) — ThinkPad-architecture EC (\_SB.PCI0.LPCB.EC, Device HKEY _HID=LEN0068 MHKV=0x0100, HFSP 8-bit @ 0x2F, FANS 2-bit status flag @ 0x31). Supported via mainline thinkpad_acpi driver.
