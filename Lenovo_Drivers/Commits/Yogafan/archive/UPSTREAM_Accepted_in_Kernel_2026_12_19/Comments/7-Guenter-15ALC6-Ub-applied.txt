@@ -1,0 +1,17 @@
+From: Guenter Roeck <linux@roeck-us.net>
+To: Sourajyoti Basak <wiz28@protonmail.com>
+Cc: Sergio Melas <sergiomelas@gmail.com>, Jonathan Corbet <corbet@lwn.net>, Shuah Khan <skhan@linuxfoundation.org>, Randy Dunlap <rdunlap@infradead.org>, linux-hwmon@vger.kernel.org, linux-doc@vger.kernel.org
+Subject: Re: [PATCH] hwmon: (yogafan) Drop nonexistent second fan on IdeaPad 3 15ALC6 Ub
+Date: Wed, 16 Dec 2026 07:20:14 -0800
+Message-ID: <1cc7241f-959c-445a-9890-d76f0480e277@roeck-us.net>
+In-Reply-To: <20261214-yogafan-single-fan-v1-1-d2d40702b7b1@protonmail.com>
+Link: https://lore.kernel.org/all/1cc7241f-959c-445a-9890-d76f0480e277@roeck-us.net/
+
+I was hoping for a confirmation from Sergio, but today is the last day
+for me to accept patches for 7.4 (and for the upcoming commit window),
+so I am going to apply this patch now.
+
+Thanks,
+Guenter
+
+Commit: 50c9c7edca13087158c7df415d27d0582d989c89

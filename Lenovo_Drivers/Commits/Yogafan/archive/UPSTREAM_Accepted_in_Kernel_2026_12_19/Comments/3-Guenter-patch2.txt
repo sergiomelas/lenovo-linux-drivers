@@ -1,0 +1,39 @@
+All of lore.kernel.org help / color / mirror / Atom feed
+From: Guenter Roeck <linux@roeck-us.net>
+To: Sergio Melas <sergiomelas@gmail.com>
+Cc: linux-hwmon@vger.kernel.org, linux-kernel@vger.kernel.org
+Subject: Re: [PATCH 2/2] hwmon: (yogafan) Add support for additional Lenovo laptops
+Date: Fri, 27 Nov 2026 11:31:19 -0800 [thread overview]
+Message-ID: <5c0b399b-e4ab-44aa-95cb-64498660c65f@roeck-us.net> (raw)
+In-Reply-To: <20261127052841.492895-3-sergiomelas@gmail.com>
+
+On Fri, Nov 27, 2026 at 06:28:41AM +0100, Sergio Melas wrote:
+> Add DMI quirks and ACPI fan tachometer configurations for nine
+> user-reported Lenovo laptops:
+> > - IdeaPad 3 15ADA6 (82KR): 1 fan, 8-bit x100 (LPC0.EC0.FANS)
+> - IdeaPad 5 15ARE05 (81YQ): 1 fan, 8-bit x100 (LPC0.EC0.FANS)
+> - Legion 7 16ACHg6 (82N6): 2 fans, 8-bit x100 (LPC0.EC0.FANS/FA2S)
+> - Legion Slim 5 14APH8 (82Y5): 2 fans, 8-bit x100 (LPC0.EC0.FANS/FA2S)
+> - Legion Pro 7 16IAX10H (83F5): 3 fans, 8-bit x100 (PC00 FANS/FA2S/FASF)
+> - Yoga 7 16IAH7 (82UF): 2 fans, 8-bit x100 (PC00.LPCB.EC0.FANS/FA2S)
+> - Yoga 730-15IWL (81JS): 1 fan, 8-bit x100 (PCI0.LPCB.EC0.ERPM)
+> - Yoga Slim 7 15ILL9 (83HM): 2 fans, 16-bit x1 (PC00.LPCB.EC0.FANS/FA2S)
+> - Yoga Pro 9 16IAH10 (83L0): 2 fans, 16-bit x1 (PC00.LPCB.H_EC.FANS/FA2S)
+> > Reuse existing yogafan_config structures where identical and update
+> Documentation/hwmon/yogafan.rst with the new models and contributors.
+> > Signed-off-by: Sergio Melas <sergiomelas@gmail.com>
+
+Applied. 
+Thanks,
+Guenter
+next prev parent replyother threads:[~2026-11-27 19:31 UTC|newest]
+Thread overview: 6+ messages / expand[flat|nested] mbox.gz Atom feed top
+2026-11-27 5:28 [PATCH 0/2] hwmon: (yogafan) Support >2 fans and add additional Lenovo laptops Sergio Melas
+2026-11-27 5:28 ` [PATCH 1/2] hwmon: (yogafan) Support more than two fans and add 3rd fan for Legion Pro 7 16AFR10H Sergio Melas
+2026-11-27 19:30 ` Guenter Roeck
+2026-11-27 5:28 ` [PATCH 2/2] hwmon: (yogafan) Add support for additional Lenovo laptops Sergio Melas
+2026-11-27 19:31 ` Guenter Roeck [this message]
+2026-11-27 5:31 ` [PATCH 0/2] hwmon: (yogafan) Support >2 fans and add " sashiko-bot
+Reply instructions: You may reply publicly to this message via plain-text email using any one of the following methods: * Save the following mbox file, import it into your mail client, and reply-to-all from there: mbox Avoid top-posting and favor interleaved quoting: https://en.wikipedia.org/wiki/Posting_style#Interleaved_style * Reply using the --to, --cc, and --in-reply-to switches of git-send-email(1): git send-email \ --in-reply-to=5c0b399b-e4ab-44aa-95cb-64498660c65f@roeck-us.net \ --to=linux@roeck-us.net \ --cc=linux-hwmon@vger.kernel.org \ --cc=linux-kernel@vger.kernel.org \ --cc=sergiomelas@gmail.com \ /path/to/YOUR_REPLY https://kernel.org/pub/software/scm/git/docs/git-send-email.html * If your mail client supports setting the In-Reply-To header via mailto: links, try the mailto: link
+Be sure your reply has a
+Subject: header at the top and a blank line before the message body.This is an external index of several public inboxes, see mirroring instructions on how to clone and mirror all data and code used by this external index.

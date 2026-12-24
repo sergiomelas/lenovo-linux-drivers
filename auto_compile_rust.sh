@@ -113,13 +113,13 @@ else
         RUST_SKIP_REASON="kernel tree has no Rust support (rust/Makefile missing)"
     elif ! make LLVM=1 rustavailable >/dev/null 2>&1; then
         RUST_SKIP_REASON="'make LLVM=1 rustavailable' failed for this kernel/toolchain"
-    elif [ -f "scripts/generate_rust_target.rs" ] && grep -q '"x86-softfloat"' scripts/generate_rust_target.rs; then
+    elif [ -f "scripts/generate_rust_target.rs" ] && grep -q '"x86-softfloat"' scripts/generate_rust_target.rs && ! grep -q '"softfloat"' scripts/generate_rust_target.rs; then
         # Probe whether installed rustc still accepts legacy 'x86-softfloat' ABI (removed in newer rustc)
         _tmp_rust_target="$(mktemp --suffix=.json)"
         cat > "$_tmp_rust_target" <<'JSONEOF'
 {"llvm-target":"x86_64-unknown-none","arch":"x86_64","data-layout":"e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128","target-pointer-width":64,"rustc-abi":"x86-softfloat"}
 JSONEOF
-        if rustc --print cfg --target "$_tmp_rust_target" >/dev/null 2>&1; then
+        if RUSTC_BOOTSTRAP=1 rustc -Z unstable-options --print cfg --target "$_tmp_rust_target" >/dev/null 2>&1; then
             USE_RUST=true
         else
             RUST_SKIP_REASON="kernel target spec uses legacy 'x86-softfloat' rejected by $(rustc --version 2>/dev/null || echo rustc)"
@@ -151,14 +151,29 @@ else
     scripts/config --enable  CONFIG_DRM_PANIC_SCREEN_USER             # Pure-C blue background
 fi
 
-# 6. Build Tweaks & Strict Debug Stripping
-scripts/config --set-val CONFIG_CC_IS_CLANG y                         # Force acknowledge Clang toolchain presence[cite: 12]
-scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG               # Validate architecture LTO capabilities[cite: 12]
-scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG_THIN          # Validate ThinLTO specific architecture support[cite: 12]
-scripts/config --enable  CONFIG_HAS_LTO_CLANG                         # Confirm toolchain LTO readiness[cite: 12]
-scripts/config --disable CONFIG_LTO_NONE                              # Turn off 'No LTO' choice[cite: 12]
-scripts/config --disable CONFIG_LTO_CLANG_FULL                        # Turn off Full LTO choice[cite: 12]
-scripts/config --enable  CONFIG_LTO_CLANG_THIN                        # Force enable ThinLTO choice[cite: 12]
+# 6. Build Tweaks, Toolchain Auto-Select & Strict Debug Stripping
+KERNEL_MAJOR=$(make -s kernelversion 2>/dev/null | cut -d. -f1)
+USE_LLVM=true
+MAKE_TOOLCHAIN_ARGS=(LLVM=1)
+if [ "$USE_RUST" = false ] && [ -n "$KERNEL_MAJOR" ] && [ "$KERNEL_MAJOR" -lt 7 ] 2>/dev/null; then
+    USE_LLVM=false
+    MAKE_TOOLCHAIN_ARGS=()
+    echo -e "${GOLD} Legacy kernel (${KERNEL_MAJOR}.x) without Rust — switching toolchain to GCC + GNU ld (avoids lld 23+ .rela boot error).${NC}"
+fi
+
+if [ "$USE_LLVM" = true ]; then
+    scripts/config --set-val CONFIG_CC_IS_CLANG y                     # Force acknowledge Clang toolchain presence
+    scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG           # Validate architecture LTO capabilities
+    scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG_THIN      # Validate ThinLTO specific architecture support
+    scripts/config --enable  CONFIG_HAS_LTO_CLANG                     # Confirm toolchain LTO readiness
+    scripts/config --disable CONFIG_LTO_NONE                          # Turn off 'No LTO' choice
+    scripts/config --disable CONFIG_LTO_CLANG_FULL                    # Turn off Full LTO choice
+    scripts/config --enable  CONFIG_LTO_CLANG_THIN                    # Force enable ThinLTO choice
+else
+    scripts/config --disable CONFIG_LTO_CLANG_THIN                    # Disable Clang ThinLTO under GCC
+    scripts/config --disable CONFIG_LTO_CLANG_FULL                    # Disable Clang Full LTO under GCC
+    scripts/config --enable  CONFIG_LTO_NONE                          # Standard GCC build
+fi
 scripts/config --set-str CONFIG_LOCALVERSION "-$full_postfix"         # Identifies as -yoga-amd64[cite: 12]
 scripts/config --set-val CONFIG_LOCALVERSION_AUTO n                   # Cleaner versioning[cite: 12]
 scripts/config --undefine CONFIG_DEBUG_INFO                           # Strip primary debug symbols[cite: 12]
@@ -173,8 +188,8 @@ scripts/config --disable CONFIG_GDB_SCRIPTS                           # No Pytho
 
 
 #To prevent question
-if ! make LLVM=1 olddefconfig; then
-    echo -e "${RED}Error: 'make LLVM=1 olddefconfig' failed. Aborting.${NC}"
+if ! make "${MAKE_TOOLCHAIN_ARGS[@]}" olddefconfig; then
+    echo -e "${RED}Error: 'make ${MAKE_TOOLCHAIN_ARGS[*]} olddefconfig' failed. Aborting.${NC}"
     exit 1
 fi
 
@@ -182,12 +197,13 @@ fi
 VERSION_BASE=$(make kernelversion)
 FULL_VER="${VERSION_BASE}-${full_postfix}"
 
-echo -e "${BLUE}Starting Kernel Build (uname -r: ${FULL_VER}, Rust: ${USE_RUST})${NC}"
+echo -e "${BLUE}Starting Kernel Build (uname -r: ${FULL_VER}, Rust: ${USE_RUST}, Toolchain: $([ "$USE_LLVM" = true ] && echo LLVM || echo GCC))${NC}"
 
 #Compile kernel
 # KDEB_PKGVERSION to ensure the .deb filenames also include custom tag
 # Compile using Clang/LLVM for native ThinLTO (and Rust when compatible)
-if ! make -j$(nproc) LLVM=1 bindeb-pkg \
+BUILD_MARKER=$(mktemp)
+if ! make -j$(nproc) "${MAKE_TOOLCHAIN_ARGS[@]}" LOCALVERSION="" bindeb-pkg \
     KDEB_PKGVERSION="${FULL_VER}" \
     KDEB_SOURCENAME=linux-upstream \
     DEBUG_INFO=n \
@@ -196,30 +212,45 @@ if ! make -j$(nproc) LLVM=1 bindeb-pkg \
     exit 1
 fi
 
-# --- POST-PROCESSING ---
-cd ../ || exit 1
-echo -e "${BLUE}Post-Processing: Cleaning up filenames...${NC}"
+# Read exact built kernel release (matches uname -r on stable, -rc, git, and legacy trees)
+BUILT_REL=$(make -s LOCALVERSION="" kernelrelease 2>/dev/null || echo "${FULL_VER}")
 
-# Exact renaming to achieve: name-version.deb
-mv "linux-image-${FULL_VER}_${FULL_VER}_${ARCH_SUFFIX}.deb" "linux-image-${FULL_VER}.deb" || exit 1
-mv "linux-headers-${FULL_VER}_${FULL_VER}_${ARCH_SUFFIX}.deb" "linux-headers-${FULL_VER}.deb" || exit 1
-mv "linux-libc-dev_${FULL_VER}_${ARCH_SUFFIX}.deb" "linux-libc-dev_${FULL_VER}.deb" || exit 1
+# Change to parent directory
+cd ../ || { rm -f "$BUILD_MARKER"; exit 1; }
 
-rm -f *.buildinfo
-rm -f *.changes
+echo -e "${BLUE}Post-Processing: Renaming built packages to ${BUILT_REL}...${NC}"
 
-#Install new kernel using the clean names
+mapfile -t NEW_DEBS < <(find . -maxdepth 1 -type f -name "*.deb" -newer "$BUILD_MARKER" | sort)
+rm -f "$BUILD_MARKER"
+
+if [ "${#NEW_DEBS[@]}" -eq 0 ]; then
+    echo -e "${RED}Error: No newly built .deb packages found for ${BUILT_REL}.${NC}"
+    exit 1
+fi
+
+INSTALL_DEBS=()
+for deb in "${NEW_DEBS[@]}"; do
+    base="$(basename "$deb")"
+    case "$base" in
+        linux-image-*.deb)    target="linux-image-${BUILT_REL}.deb" ;;
+        linux-headers-*.deb)  target="linux-headers-${BUILT_REL}.deb" ;;
+        linux-libc-dev_*.deb) target="linux-libc-dev_${BUILT_REL}.deb" ;;
+        *)                    target="$base" ;;
+    esac
+    [ "$base" != "$target" ] && mv -f "$base" "$target"
+    INSTALL_DEBS+=("$target")
+done
+
+# Clean up metadata files
+rm -f *.buildinfo *.changes
+
+# Install the cleaned packages
 sudo apt-mark unhold linux-libc-dev
-if ! sudo dpkg -i "linux-image-${FULL_VER}.deb" \
-                  "linux-headers-${FULL_VER}.deb" \
-                  "linux-libc-dev_${FULL_VER}.deb"; then
+if ! sudo dpkg -i "${INSTALL_DEBS[@]}"; then
     sudo apt-mark hold linux-libc-dev
-    echo -e "${RED}Error: dpkg installation failed for ${FULL_VER}.${NC}"
+    echo -e "${RED}Error: dpkg installation failed for ${BUILT_REL}.${NC}"
     exit 1
 fi
 sudo apt-mark hold linux-libc-dev
 
-echo -e "${CYAN}Success! kernel ${FULL_VER} installed with clean names.${NC}"
-
-
-
+echo -e "${CYAN}Success! Kernel ${BUILT_REL} installed.${NC}"

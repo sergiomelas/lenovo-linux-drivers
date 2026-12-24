@@ -1,0 +1,11 @@
+Model: Yoga Slim 7 14IMH9
+Machine Type (DMI_PRODUCT_NAME): 83GM
+Provider: magnificar (GitHub Issue #28)
+Link: https://github.com/sergiomelas/lenovo-linux-drivers/issues/28
+
+Status: Not Compatible
+Findings:
+- DSDT defines \_SB.PC00.LPCB.Q_EC with ERAM mapped at 0xFE0B0300 (same Meteor Lake layout as IdeaPad Pro 5 14IMH9 / 83D2: offsets 0x05..0x07 unnamed, no ACPI fan tachometer fields).
+- Full SSDT audit (26 tables, ssdt1.dat..ssdt26.dat) confirms \_SB.PC00.LPCB.H_EC is NOT defined anywhere; all H_EC references (including Method RPMD) are unused Intel CRB template stubs guarded by CondRefOf.
+- ssdt22.dsl only defines legacy ACPI 1.0 PNP0C0B power-resource stubs (FAN0..FAN4) without _FST or RPM tachometer data.
+- Verdict: No ACPI EC tachometer fields exposed for yogafan (Not Compatible).

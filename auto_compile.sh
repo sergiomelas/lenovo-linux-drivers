@@ -141,7 +141,8 @@ echo -e "${BLUE}Starting Kernel Build (uname -r: ${FULL_VER}, Rust: false)${NC}"
 #Compile kernel
 # KDEB_PKGVERSION to ensure the .deb filenames also include custom tag
 # Compile using Clang/LLVM for native ThinLTO support (pure C)
-if ! make -j$(nproc) LLVM=1 bindeb-pkg \
+BUILD_MARKER=$(mktemp)
+if ! make -j$(nproc) LLVM=1 LOCALVERSION="" bindeb-pkg \
     KDEB_PKGVERSION="${FULL_VER}" \
     KDEB_SOURCENAME=linux-upstream \
     DEBUG_INFO=n \
@@ -150,33 +151,45 @@ if ! make -j$(nproc) LLVM=1 bindeb-pkg \
     exit 1
 fi
 
-#Clean up and Post-Process Renaming
-cd ../ || exit 1
+# Read exact built kernel release (matches uname -r on stable, -rc, git, and legacy trees)
+BUILT_REL=$(make -s LOCALVERSION="" kernelrelease 2>/dev/null || echo "${FULL_VER}")
 
-echo -e "${BLUE}Post-Processing: Fixing filenames...${NC}"
+# Change to parent directory
+cd ../ || { rm -f "$BUILD_MARKER"; exit 1; }
 
-# Exact renaming to achieve: name-version.deb
-# e.g. linux-image-7.0.0-rc4-yoga-amd64_7.0.0-rc4-yoga-amd64_amd64.deb -> linux-image-7.0.0-rc4-yoga-amd64.deb
-mv "linux-image-${FULL_VER}_${FULL_VER}_${ARCH_SUFFIX}.deb" "linux-image-${FULL_VER}.deb" || exit 1
-mv "linux-headers-${FULL_VER}_${FULL_VER}_${ARCH_SUFFIX}.deb" "linux-headers-${FULL_VER}.deb" || exit 1
-mv "linux-libc-dev_${FULL_VER}_${ARCH_SUFFIX}.deb" "linux-libc-dev_${FULL_VER}.deb" || exit 1
+echo -e "${BLUE}Post-Processing: Renaming built packages to ${BUILT_REL}...${NC}"
 
-rm -f *.buildinfo
-rm -f *.changes
+mapfile -t NEW_DEBS < <(find . -maxdepth 1 -type f -name "*.deb" -newer "$BUILD_MARKER" | sort)
+rm -f "$BUILD_MARKER"
 
-#Install new kernel using the clean names
+if [ "${#NEW_DEBS[@]}" -eq 0 ]; then
+    echo -e "${RED}Error: No newly built .deb packages found for ${BUILT_REL}.${NC}"
+    exit 1
+fi
+
+INSTALL_DEBS=()
+for deb in "${NEW_DEBS[@]}"; do
+    base="$(basename "$deb")"
+    case "$base" in
+        linux-image-*.deb)    target="linux-image-${BUILT_REL}.deb" ;;
+        linux-headers-*.deb)  target="linux-headers-${BUILT_REL}.deb" ;;
+        linux-libc-dev_*.deb) target="linux-libc-dev_${BUILT_REL}.deb" ;;
+        *)                    target="$base" ;;
+    esac
+    [ "$base" != "$target" ] && mv -f "$base" "$target"
+    INSTALL_DEBS+=("$target")
+done
+
+# Clean up metadata files
+rm -f *.buildinfo *.changes
+
+# Install the cleaned packages
 sudo apt-mark unhold linux-libc-dev
-if ! sudo dpkg -i "linux-image-${FULL_VER}.deb" \
-                  "linux-headers-${FULL_VER}.deb" \
-                  "linux-libc-dev_${FULL_VER}.deb"; then
+if ! sudo dpkg -i "${INSTALL_DEBS[@]}"; then
     sudo apt-mark hold linux-libc-dev
-    echo -e "${RED}Error: dpkg installation failed for ${FULL_VER}.${NC}"
+    echo -e "${RED}Error: dpkg installation failed for ${BUILT_REL}.${NC}"
     exit 1
 fi
 sudo apt-mark hold linux-libc-dev
 
-echo -e "${CYAN}Success! kernel ${FULL_VER} installed with clean names.${NC}"
-
-
-
-
+echo -e "${CYAN}Success! Kernel ${BUILT_REL} installed.${NC}"

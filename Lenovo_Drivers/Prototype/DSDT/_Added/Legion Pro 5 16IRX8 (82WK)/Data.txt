@@ -1,0 +1,12 @@
+Model: Legion Pro 5 16IRX8 / Legion Y9000P IRX8
+Machine Type (DMI_PRODUCT_NAME): 82WK
+Provider: 均远 <lijunyuan482@gmail.com> (Direct Upstream Kernel Patch)
+Link: https://lore.kernel.org/all/20261231041130.514646-1-lijunyuan482@gmail.com/
+
+Status: Added (Upstream patch Acked-by Sergio Melas, awaiting hwmon-next apply)
+Hardware / ACPI Findings (BIOS KWCN42WW):
+- Fan 1: \_SB.PC00.LPCB.EC0.FANS (ERAX offset 0x06, 8-bit, multiplier 100)
+- Fan 2: \_SB.PC00.LPCB.EC0.FA2S (ERAX offset 0xFE, 8-bit, multiplier 100)
+- Reuses yoga_pro_83dn_cfg; DMI match on DMI_PRODUCT_NAME = "82WK" (covers both Legion Y9000P IRX8 and Legion Pro 5 16IRX8).
+- Live tested on hardware: fan1_input / fan2_input read 1900/1900 -> 1900/1849 RPM.
+- Note: Submitted directly as a kernel patch on linux-hwmon (no standalone dsdt.dat archive attached).

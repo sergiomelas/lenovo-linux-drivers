@@ -6,7 +6,7 @@
 
 ## Overview
 
-[`yogafan_v3_quirks_database.ods`](yogafan_v3_quirks_database.ods) is the master x86 Lenovo laptop reference database (**945 pure x86 models** across `Head` + live `Dashboard` + 8 product tabs + `Notes`), mapping official Lenovo PSREF Machine Types (`DMI_PRODUCT_NAME`) to verified ACPI EC tachometer paths, bit-widths, multipliers, physics parameters, and DSDT qualification status.
+[`yogafan_v3_quirks_database.ods`](yogafan_v3_quirks_database.ods) is the master x86 Lenovo laptop reference database (**946 pure x86 models** across `Head` + live `Dashboard` + 8 product tabs + `Notes`), mapping official Lenovo PSREF Machine Types (`DMI_PRODUCT_NAME`) to verified ACPI EC tachometer paths, bit-widths, multipliers, physics parameters, and DSDT qualification status.
 
 > [!NOTE]
 > **Strict Evidence Policy (`Col E`):** `Driver Target` is set to `Yogafan`, `WMI`, or `N/A` **only** when verified from an audited DSDT/SSDT dump (or `thinkpad_acpi` for ThinkPad). All unverified consumer models without a DSDT are marked `To define`.
@@ -20,7 +20,7 @@
 | `Thinkbook` | 67 models — active DSDT audit |
 | `Ideapad` | 301 models — active DSDT audit |
 | `Legion` | 83 models — active DSDT audit |
-| `Yoga` | 112 models — active DSDT audit |
+| `Yoga` | 113 models — active DSDT audit |
 | `Lenovo` | 108 models — active DSDT audit |
 | `LOQ` | 5 models — active DSDT audit |
 | `ZhaoYang` | 9 models — active DSDT audit |

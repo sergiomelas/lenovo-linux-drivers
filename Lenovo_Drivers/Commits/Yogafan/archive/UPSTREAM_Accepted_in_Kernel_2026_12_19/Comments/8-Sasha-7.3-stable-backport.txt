@@ -1,0 +1,14 @@
+From: Sasha Levin <sashal@kernel.org>
+To: stable@vger.kernel.org
+Cc: Navon John Lukose <navonjohnlukose@gmail.com>, Sergio Melas <sergiomelas@gmail.com>, Guenter Roeck <linux@roeck-us.net>, Sasha Levin <sashal@kernel.org>
+Subject: [PATCH 7.3.y 1/2 & 2/2] yogafan backport for 7.3-stable (7.3.10-rc1)
+Date: Tue, 15 Dec 2026 14:16:35 -0500
+Message-IDs:
+  <20261215191626.1515096-1-sashal@kernel.org> (1/2: Documentation update dep 6c2437800da2)
+  <20261215191626.1515096-2-sashal@kernel.org> (2/2: Fix fan paths for Yoga Pro 7 14IAH10 03699c24d1ca)
+In-Reply-To: <2026121513-sliceable-pavement-abf3@gregkh>
+
+After Greg K-H reported that 03699c24d1ca failed to apply cleanly to 7.3-stable,
+Sasha Levin backported both patches cleanly and Greg K-H queued them as
+[PATCH 7.3 1079/1124] and [PATCH 7.3 1080/1124] in the 7.3.10-rc1 stable review
+on 2026-12-16.

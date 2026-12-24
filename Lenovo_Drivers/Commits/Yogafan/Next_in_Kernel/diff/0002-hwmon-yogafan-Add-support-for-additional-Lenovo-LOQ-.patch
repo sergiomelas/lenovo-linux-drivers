@@ -1,0 +1,120 @@
+From 0b4c002899a494b4a1a12a6169dfa83eafd21106 Mon Sep 17 00:00:00 2001
+From: Sergio Melas <sergiomelas@gmail.com>
+Date: Thu, 24 Dec 2026 10:46:31 +0100
+Subject: [PATCH 2/2] hwmon: (yogafan) Add support for additional Lenovo LOQ
+ and Legion laptops
+
+Add DMI quirks and documentation for five dual-fan Lenovo LOQ and Legion
+laptops based on ACPI DSDT/SSDT dumps from linuxhw/ACPI and
+LenovoLegionLinux, cross-checked against hardware manuals/teardowns:
+
+- LOQ 15IRH8 (82XV): 2 fans, 8-bit x100 (PC00.LPCB.EC0.FA1S/FA2S)
+- Legion 5 15ARH05H (82B1): 2 fans, 8-bit x100 (PCI0.LPC0.EC0.FANS/FA2S)
+- Legion 5 Pro 16ACH6 (82JS): 2 fans, 8-bit x100 (PCI0.LPC0.EC0.FANS/FA2S)
+- Legion Pro 5 16ARX8 / Legion R9000P ARX8 (82WM): 2 fans, 8-bit x100
+  (PCI0.LPC0.EC0.FANS/FA2S)
+- Legion 7 15ASH11 (83V9): 2 fans, 8-bit x100 (PCI0.LPC0.EC0.FANS/FA2S)
+
+All entries reuse existing yogafan_config structures and are placed
+ahead of the generic Lenovo Legion entry.
+
+Signed-off-by: Sergio Melas <sergiomelas@gmail.com>
+---
+ Documentation/hwmon/yogafan.rst | 17 ++++++++++++
+ drivers/hwmon/yogafan.c         | 48 +++++++++++++++++++++++++++++++++
+ 2 files changed, 65 insertions(+)
+
+diff --git a/Documentation/hwmon/yogafan.rst b/Documentation/hwmon/yogafan.rst
+index 73856a2ef..bf24089bc 100644
+--- a/Documentation/hwmon/yogafan.rst
++++ b/Documentation/hwmon/yogafan.rst
+@@ -120,6 +120,12 @@ immediately to ensure the user knows the fan has stopped.
+  81JS           | YOGA 730-15IWL      | 0x06      | \_SB.PCI0.LPCB.EC0.ERPM        |  8-bit | 100
+  83HM           | Yoga Slim 7 15ILL9  | 0x06/0xFE | \_SB.PC00.LPCB.EC0.FANS/FA2S   | 16-bit | 1
+  83L0           | Yoga Pro 9 16IAH10  | 0x5A4     | \_SB.PC00.LPCB.H_EC.FANS/FA2S  | 16-bit | 1
++ 82XV           | LOQ 15IRH8          | 0x104/137 | \_SB.PC00.LPCB.EC0.FA1S/FA2S   |  8-bit | 100
++ 82B1           | Legion 5 15ARH05H   | 0x06/0xFE | \_SB.PCI0.LPC0.EC0.FANS/FA2S   |  8-bit | 100
++ 82JS           | Legion 5 Pro 16ACH6 | 0x06/0xFE | \_SB.PCI0.LPC0.EC0.FANS/FA2S   |  8-bit | 100
++ 82WM           | Legion Pro 5 16ARX8 | 0x06/0xFE | \_SB.PCI0.LPC0.EC0.FANS/FA2S   |  8-bit | 100
++ 82WM           | Legion R9000P ARX8  | 0x06/0xFE | \_SB.PCI0.LPC0.EC0.FANS/FA2S   |  8-bit | 100
++ 83V9           | Legion 7 15ASH11    | 0x03/0x06 | \_SB.PCI0.LPC0.EC0.FANS/FA2S   |  8-bit | 100
+  *Legacy*       | Pre-2020 Models     | 0x06      | \_SB.PCI0.LPC.EC.FAN0          |  8-bit | 100
+  -------------------------------------------------------------------------------------------------------
+ 
+@@ -188,3 +194,14 @@ Contributors & DSDT Providers:
+ - **Lassebq** (YOGA 730-15IWL - 81JS)
+ - **msourada** (Yoga Slim 7 15ILL9 - 83HM)
+ - **geniusss87** (Yoga Pro 9 16IAH10 - 83L0)
++- **derekhilborn-sketch** (Yoga 740-15IML - 81TD)
++- **repinger** (IdeaPad Pro 5 14IRH8 - 83AL)
++- **Elsensee** (IdeaPad Slim 5 15ARP10 - 83J3)
++- **fakasheh** (IdeaPad Slim 5 16AHP9 - 83DD)
++- **Magniquick** (Yoga Pro 7 14IAH10 - 83KF)
++- **Navon John Lukose** (Yoga Pro 7 14IAH10 - 83KF)
++- **kennysgithub** (Yoga 9 2-in-1 14ILL10 - 83LC)
++- **LI-JIA-EN** (Yoga 9 2-in-1 14ILL10 - 83LC)
++- **crabsgit** (Yoga 6 13ABR8 - 83B2)
++- **magnificar** (Yoga Slim 7 14IMH9 - 83GM)
++- **dels07** (IdeaPad Pro 5 14IMH9 - 83D2)
+diff --git a/drivers/hwmon/yogafan.c b/drivers/hwmon/yogafan.c
+index 0dcd8d07b..9fcea72eb 100644
+--- a/drivers/hwmon/yogafan.c
++++ b/drivers/hwmon/yogafan.c
+@@ -379,6 +379,54 @@ static const struct dmi_system_id yogafan_quirks[] = {
+ 		},
+ 		.driver_data = (void *)&yoga_8bit_fans_cfg,
+ 	},
++	{
++		.ident = "Lenovo LOQ 15IRH8",
++		.matches = {
++			DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
++			DMI_MATCH(DMI_PRODUCT_FAMILY, "LOQ 15IRH8"),
++		},
++		.driver_data = (void *)&loq_15iax9_8bit_dual_cfg,
++	},
++	{
++		.ident = "Lenovo Legion 5 15ARH05H",
++		.matches = {
++			DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
++			DMI_MATCH(DMI_PRODUCT_FAMILY, "Legion 5 15ARH05H"),
++		},
++		.driver_data = (void *)&xiaoxin_8bit_dual_cfg,
++	},
++	{
++		.ident = "Lenovo Legion 5 Pro 16ACH6",
++		.matches = {
++			DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
++			DMI_MATCH(DMI_PRODUCT_FAMILY, "Legion 5 Pro 16ACH6"),
++		},
++		.driver_data = (void *)&xiaoxin_8bit_dual_cfg,
++	},
++	{
++		.ident = "Lenovo Legion Pro 5 16ARX8",
++		.matches = {
++			DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
++			DMI_MATCH(DMI_PRODUCT_FAMILY, "Legion Pro 5 16ARX8"),
++		},
++		.driver_data = (void *)&xiaoxin_8bit_dual_cfg,
++	},
++	{
++		.ident = "Lenovo Legion R9000P ARX8",
++		.matches = {
++			DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
++			DMI_MATCH(DMI_PRODUCT_FAMILY, "Legion R9000P ARX8"),
++		},
++		.driver_data = (void *)&xiaoxin_8bit_dual_cfg,
++	},
++	{
++		.ident = "Lenovo Legion 7 15ASH11",
++		.matches = {
++			DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
++			DMI_MATCH(DMI_PRODUCT_FAMILY, "Legion 7 15ASH11"),
++		},
++		.driver_data = (void *)&xiaoxin_8bit_dual_cfg,
++	},
+ 	{
+ 		.ident = "Lenovo Yoga Pro 9 16IMH9 (83DN)",
+ 		.matches = {
+-- 
+2.55.0
+

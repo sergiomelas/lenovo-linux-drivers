@@ -1,0 +1,50 @@
+From de2450a06b170af8093b41d7bcb754bf98787687 Mon Sep 17 00:00:00 2001
+From: Sergio Melas <sergiomelas@gmail.com>
+Date: Thu, 24 Dec 2026 10:46:31 +0100
+Subject: [PATCH 1/2] hwmon: (yogafan) Drop nonexistent second fan on Yoga 7
+ 16ARP8
+
+The Lenovo Yoga 7 16ARP8 (83BS) currently uses xiaoxin_8bit_dual_cfg,
+which exposes both FANS and FA2S. According to Lenovo's Hardware
+Maintenance Manual, this chassis only has a single cooling fan, so FA2S
+is just an unused EC template field that always reports 0.
+
+Switch Yoga 7 16ARP8 to yoga_8bit_fans_cfg to expose only FANS, and
+update the reference table in Documentation/hwmon/yogafan.rst.
+
+Fixes: 9c110a467686 ("hwmon: (yogafan) Add support for new Lenovo models")
+Signed-off-by: Sergio Melas <sergiomelas@gmail.com>
+---
+ Documentation/hwmon/yogafan.rst | 2 +-
+ drivers/hwmon/yogafan.c         | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/Documentation/hwmon/yogafan.rst b/Documentation/hwmon/yogafan.rst
+index b49dbb3ad..73856a2ef 100644
+--- a/Documentation/hwmon/yogafan.rst
++++ b/Documentation/hwmon/yogafan.rst
+@@ -108,7 +108,7 @@ immediately to ensure the user knows the fan has stopped.
+  83RU           | Legion Pro 7 16     | 0x03/0x06 | \_SB.PCI0.LPC0.EC0.FANS/FA2S   |  8-bit | 100
+  83KF           | Yoga Pro 7 14IAH    | 0x104     | \_SB.PC00.LPCB.EC0.FA1S (Fan1) |  8-bit | 100
+  83KF           | Yoga Pro 7 14IAH    | 0x137     | \_SB.PC00.LPCB.EC0.FA2S (Fan2) |  8-bit | 100
+- 83BS           | Yoga 7 16ARP8       | 0x03/0x06 | \_SB.PCI0.LPC0.EC0.FANS/FA2S   |  8-bit | 100
++ 83BS           | Yoga 7 16ARP8       | 0x06      | \_SB.PCI0.LPC0.EC0.FANS        |  8-bit | 100
+  83RU           | Legion Pro 7 16     | 0x04      | \_SB.PCI0.LPC0.EC0.FASF (Fan3) |  8-bit | 100
+  82KR           | IdeaPad 3 15ADA6    | 0x06      | \_SB.PCI0.LPC0.EC0.FANS        |  8-bit | 100
+  81YQ           | IdeaPad 5 15ARE05   | 0x06      | \_SB.PCI0.LPC0.EC0.FANS        |  8-bit | 100
+diff --git a/drivers/hwmon/yogafan.c b/drivers/hwmon/yogafan.c
+index 6fb7960dd..0dcd8d07b 100644
+--- a/drivers/hwmon/yogafan.c
++++ b/drivers/hwmon/yogafan.c
+@@ -377,7 +377,7 @@ static const struct dmi_system_id yogafan_quirks[] = {
+ 			DMI_MATCH(DMI_SYS_VENDOR, "LENOVO"),
+ 			DMI_MATCH(DMI_PRODUCT_FAMILY, "Yoga 7 16ARP8"),
+ 		},
+-		.driver_data = (void *)&xiaoxin_8bit_dual_cfg,
++		.driver_data = (void *)&yoga_8bit_fans_cfg,
+ 	},
+ 	{
+ 		.ident = "Lenovo Yoga Pro 9 16IMH9 (83DN)",
+-- 
+2.55.0
+

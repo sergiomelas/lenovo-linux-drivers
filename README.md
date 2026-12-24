@@ -10,10 +10,10 @@
 >
 > [![License: GPL v2](https://img.shields.io/badge/License-GPLv2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 > [![Mainline Kernel: Linux 7.1+ / hwmon-next](https://img.shields.io/badge/Mainline_Kernel-Linux_7.1%2B_%7C_hwmon--next-brightgreen.svg)](Lenovo_Drivers/Commits/Yogafan/Current_in_Kernel/yogafan.c)
-> [![Release: V1.4](https://img.shields.io/badge/Release-V1.4_%282--Patch_Series_%2B_945_x86_DB%29-blue.svg)](#v14--2026-11-27)
-> [![PSREF Database: 945 x86 Models](https://img.shields.io/badge/PSREF_Database-945_x86_Models-informational.svg)](Lenovo_Drivers/Prototype/PSREF/README.md)
-> [![DSDT Archive: 20 Added • 43 Verified To Add](https://img.shields.io/badge/DSDT_Archive-20_Added_%E2%80%A2_43_To_Add-blueviolet.svg)](Lenovo_Drivers/Prototype/DSDT/README.md)
-> [![Upstream Roadmap: Waves 1–3](https://img.shields.io/badge/Upstream_Roadmap-43_Models_Queued_%28Waves_1--3%29-orange.svg)](Lenovo_Drivers/ROADMAP.md)
+> [![Release: V1.5](https://img.shields.io/badge/Release-V1.5_%28Wave_1A_%2B_946_x86_DB%29-blue.svg)](#v15--2026-12-24)
+> [![PSREF Database: 946 x86 Models](https://img.shields.io/badge/PSREF_Database-946_x86_Models-informational.svg)](Lenovo_Drivers/Prototype/PSREF/README.md)
+> [![DSDT Archive: 20 Added • 42 Verified To Add](https://img.shields.io/badge/DSDT_Archive-20_Added_%E2%80%A2_42_To_Add-blueviolet.svg)](Lenovo_Drivers/Prototype/DSDT/README.md)
+> [![Upstream Roadmap: Waves 1–3](https://img.shields.io/badge/Upstream_Roadmap-42_Models_Queued_%28Waves_1--3%29-orange.svg)](Lenovo_Drivers/ROADMAP.md)
 
 ---
 
@@ -22,14 +22,13 @@
 **Quick Navigation:** [Upstream Roadmap](Lenovo_Drivers/ROADMAP.md) • [Contribute DSDT](#how-to-contribute-your-hardware) • [Quick Start (`yogafan.ko`)](#quick-start-build--install-only-the-yogafan-module-out-of-tree) • [Debian Kernel Builder](#debian-package-creation-from-upstream) • [Post-Install Guide](#lenovo-specific-post-installation-guide-updated-2026) • [References](#references) • [Changelog](#changelog)
 
 ### Repository Guides
-- 🧭 [Upstream Roadmap & Hardware Verification Waves — 20 Added • 43 Queued (`ROADMAP.md`)](Lenovo_Drivers/ROADMAP.md)
+- 🧭 [Upstream Roadmap & Hardware Verification Waves — 20 Added • 42 Queued (`ROADMAP.md`)](Lenovo_Drivers/ROADMAP.md)
 - 🚀 [Upstream Patching, Rebase & `git send-email` Guide (`UPSTREAM_PATCH_GUIDE.md`)](Lenovo_Drivers/Commits/UPSTREAM_PATCH_GUIDE.md)
 - ⚙️ [Out-of-Tree Module Toolchain — `Prepare.sh` / `Test.sh` / `Deploy.sh` (`Tools/Toolchain/README.md`)](Tools/Toolchain/README.md)
-- 🤖 [Official Sashiko AI Kernel Reviewer Local Guide (`SASHIKO_HOWTO.md`)](Tools/SasHiko/SASHIKO_HOWTO.md)
-- 🔬 [Local Static Analysis Suite — `checkpatch`, `sparse`, `smatch` (`STATIC_ANALYSIS_SUITE.md`)](Tools/Howtos/STATIC_ANALYSIS_SUITE.md)
+- 🤖 [Local Static Analysis & Official Sashiko AI Reviewer Guide — `checkpatch`, `sparse`, `smatch`, `sashiko` (`SASHIKO_HOWTO.md`)](Tools/SasHiko/SASHIKO_HOWTO.md)
 - 🧰 [Kernel Development & Hot-Swap Commands Cheat-Sheet (`KERNEL_COMMANDS.md`)](Tools/Howtos/KERNEL_COMMANDS.md)
 - 📦 [ACPI DSDT Archive & Extraction Guide — Linux & Windows (`DSDT/README.md`)](Lenovo_Drivers/Prototype/DSDT/README.md)
-- 📊 [Lenovo PSREF Master Quirk Database — 929 x86 Models (`PSREF/README.md`)](Lenovo_Drivers/Prototype/PSREF/README.md)
+- 📊 [Lenovo PSREF Master Quirk Database — 946 x86 Models (`PSREF/README.md`)](Lenovo_Drivers/Prototype/PSREF/README.md)
 - 🗺️ [Lenovo Fan Controller Quick ACPI Reference (`FAN_DATABASE_REFERENCE.md`)](Lenovo_Drivers/Prototype/FAN_DATABASE_REFERENCE.md)
 - 🧩 [Related Drivers Selection — `yogafan` vs `lenovo-wmi-other` vs `thinkpad_acpi`](Lenovo_Drivers/Prototype/Related%20Drivers/README.md)
 - 📬 [Linux Kernel Maintainer Contacts (`KERNEL_CONTACTS.md`)](Lenovo_Drivers/Prototype/KERNEL_CONTACTS.md)
@@ -48,24 +47,24 @@ The open-source `yogafan` hardware abstraction layer maps Embedded Controller (E
 ### How to Contribute Your Hardware
 
 > [!TIP]
-> **Check the [Upstream Roadmap (`Lenovo_Drivers/ROADMAP.md`)](Lenovo_Drivers/ROADMAP.md) first!** We already have **20 models upstream (`hwmon-next`)** and **43 verified models queued across Waves 1–3**. If your laptop is already listed in Waves 1–3, you can help accelerate upstream submission by testing `yogafan.ko` locally and sharing your `dmidecode` + `sensors` output for a **`Tested-by:`** tag!
+> **Check the [Upstream Roadmap (`Lenovo_Drivers/ROADMAP.md`)](Lenovo_Drivers/ROADMAP.md) first!** We already have **20 models upstream (`hwmon-next`)** and **42 verified models queued across Waves 1–3**. If your laptop is already listed in Waves 1–3, you can help accelerate upstream submission by testing `yogafan.ko` locally and sharing your `dmidecode` + `sensors` output for a **`Tested-by:`** tag!
 
 Every Lenovo line utilizes slightly different Embedded Controller (EC) offsets for thermal registers and fan telemetry. If your laptop is **not yet in the Roadmap**, help us safely map your device:
 
 1. **Extract your DSDT binary table:**
    - **Linux (Debian / Ubuntu / Fedora):**
      ```bash
-     sudo acpidump -b -t DSDT -o dsdt.dat   # requires acpica-tools
+     sudo acpidump -n DSDT -b   # requires acpica-tools (or `sudo acpidump -b` for DSDT + SSDTs)
      ```
    - **Linux (Gentoo):**
      ```bash
-     # Using sys-power/iasl:
-     sudo acpidump -b -o dsdt.dat
+     # Using sys-power/iasl (ACPICA):
+     sudo acpidump -n DSDT -b   # or `sudo acpidump -b` for DSDT + SSDTs
 
      # Or using sys-power/pmtools:
      sudo acpidump-pmtools -b -t DSDT -o dsdt.dat
      ```
-   - **Windows:** Run `iasl.exe -b -t DSDT` via the portable Intel ASL compiler.
+   - **Windows:** Run `acpidump.exe -n DSDT -b` (or `acpidump.exe -b`) via the portable Intel ACPICA tools.
 2. **Collect system hardware strings:**
    - **Linux:**
      ```bash
@@ -81,7 +80,7 @@ Every Lenovo line utilizes slightly different Embedded Controller (EC) offsets f
 
 **Need step-by-step help?** Follow the full Linux & Windows extraction and submission guide in [`Lenovo_Drivers/Prototype/DSDT/README.md`](Lenovo_Drivers/Prototype/DSDT/README.md).
 
-*Heartfelt thanks to our community pioneers for DSDT sharing: **Phani Pavan Kambhampati**, **unlockxiaom**, **PenPenIsGod**.*
+*Heartfelt thanks to our community pioneers (**Phani Pavan Kambhampati**, **unlockxiaom**, **PenPenIsGod**) and all 28 contributors listed in the full [Hall of Fame (`DSDT/README.md`)](Lenovo_Drivers/Prototype/DSDT/README.md#hall-of-fame--contributors--dsdt-providers).*
 
 ---
 
@@ -107,9 +106,9 @@ These scripts install build dependencies, configure a kernel using your official
 | `create-Kernel-From-Upstream.sh` | Download and prepare the latest upstream kernel |
 | `auto_Compile.sh` | Compile a standard Debian kernel package (simplest build) |
 | `auto_Compile_Rust.sh` | Compile a Debian kernel with Rust-for-Linux support |
-| `auto_compile_rust_lenovo.sh` | Rust + AMD Zen 3 optimization (vanilla upstream-compliant build) |
-| `auto_compile_rust_lenovo_drivers.sh` | Rust + AMD optimization + `yogafan` injected directly from source via `Lenovo_Drivers/yogafan.c` symlink |
-| `auto_compile_rust_lenovo_patch.sh` | Rust + AMD optimization + single or multi-patch injection via `Lenovo_Drivers/Current-diff` (`hwmon-next` / `7.4+`) or `Lenovo_Drivers/Current-full` (legacy `< 7.1` kernels without `yogafan`, with auto `Kconfig`/`Makefile` registration) |
+| `auto_compile_rust_lenovo.sh` | Rust + AMD Zen 3 + exact `82N7` hardware switches (NVMe, I2C-HID, xHCI/UCSI, MT7921E/BT, ALC287 + ACP3x/DMIC) — vanilla upstream-compliant build |
+| `auto_compile_rust_lenovo_drivers.sh` | Rust + AMD/Lenovo `82N7` hardware switches + `yogafan` injected directly from source via `Lenovo_Drivers/yogafan.c` symlink |
+| `auto_compile_rust_lenovo_patch.sh` | Rust + AMD/Lenovo `82N7` hardware switches + single or multi-patch injection via `Lenovo_Drivers/Current-diff` (`hwmon-next` / `7.4+`) or `Lenovo_Drivers/Current-full` (legacy `< 7.1` kernels without `yogafan`, with auto `Kconfig`/`Makefile` registration) |
 
 4. Three `.deb` packages are generated in the parent directory:
    - `linux-headers-<version>.deb`
@@ -170,10 +169,11 @@ This repository includes an automated toolkit for building, testing, and validat
 │       └── KERNEL_CONTACTS.md
 └── Tools/
     ├── Howtos/KERNEL_COMMANDS.md              # Kernel development & module hot-swap cheat-sheet
-    ├── Howtos/STATIC_ANALYSIS_SUITE.md        # Local static analysis guide (checkpatch, sparse, smatch)
-    ├── SasHiko/SASHIKO_HOWTO.md               # Official Rust Sashiko AI reviewer installation & usage guide
+    ├── SasHiko/SASHIKO_HOWTO.md               # Local static analysis (checkpatch/sparse/smatch) & Sashiko AI guide
     ├── Toolchain/                             # Out-of-tree Prepare.sh / Test.sh / Deploy.sh triplet
-    └── Utilities/run_sashiko_local.sh         # Local checkpatch + sparse + smatch runner
+    └── Utilities/
+        ├── compilation progress.sh            # Real-time kernel build monitor + Active Thermal PI Controller (PLC faceplate)
+        └── run_sashiko_local.sh               # Local checkpatch + sparse + smatch + Sashiko AI runner
 ```
 
 ### Quick Start: Build & Install Only the `yogafan` Module (Out-of-Tree)
@@ -214,6 +214,32 @@ cd lenovo-linux-drivers/Tools/Toolchain
    ./Deploy.sh
    ```
    Installs the module into `/lib/modules/$(uname -r)/kernel/drivers/hwmon/`, compresses with `xz --check=crc32`, runs `depmod`, and rebuilds initramfs.
+
+### Kernel Compilation Monitor & Active Thermal PI Controller (`Tools/Utilities/compilation progress.sh`)
+
+Built for long Debian kernel builds on thin-and-light laptops, [`Tools/Utilities/compilation progress.sh`](Tools/Utilities/compilation%20progress.sh) pairs a flicker-free **1 s zero-I/O telemetry dashboard** (decoupled from a 30 s single-pass object-tree scan) with an optional **Active Thermal PI Controller** modeled after a standard industrial PLC faceplate:
+
+- **Live Build & Hardware Telemetry:** Displays `Kernel Target` (`version`/`-rc`/`LOCALVERSION`, `CC`/`ThinLTO`/`FullLTO`, `Rust: ON/OFF`), blended ETA, active phase (`COMPILING`, `RUSTC / BINDGEN`, `FINAL LINKING`, `PACKAGING .DEB`), desktop notification + `.deb` sizes on completion, and 5 aligned hardware bars (`CPU Load`, `CPU Freq` scaled to true hardware boost max, `RAM`, `CPU Temp` with `Peak`, and `yogafan` RPM).
+- **Active Thermal PI Controller (Positive-Feedback AWU — ISA / IEEE Standard):**
+  - Implements a pure PI loop with **External Reset Feedback Anti-Windup** (`TFI(s) = 1 / (Ti·s + 1)`), exact Zero-Order Hold lag discretization (`ERF = ERF·exp(-Ts/Ti) + MV·(1 - exp(-Ts/Ti))`), and bumpless transfer (`K = 1.5 %/°C`, `Ti = 10.0 s`, `Ts = 1 s`, default `SP = 80°C`, adjustable live with `←`/`→` or `-`/`+` in `65..95°C`).
+  - After the ASCII splash, prompts for `sudo` to automatically switch the laptop to `performance` + `boost=1` (maximum fan cooling and full frequency envelope) while smoothly capping `scaling_max_freq` via `MV (0–100%)` to hold `SP` without thermal throttling.
+  - Automatically restores the original power profile, boost state, and `scaling_max_freq` on exit (`q`, `Ctrl+C`, or `.deb` completion). Declining `sudo` (or passing `--no-pid`) runs in pure read-only monitor mode.
+
+```bash
+cd linux-7.4/linux-7.4
+../../Tools/Utilities/"compilation progress.sh"           # Active Thermal PI (default SP=80°C)
+../../Tools/Utilities/"compilation progress.sh" --pid 85  # Custom Setpoint (65..95°C)
+../../Tools/Utilities/"compilation progress.sh" --no-pid  # Read-only monitor (no sudo)
+```
+
+```text
+========================================================================================
+[CPU Temperature PI controller with AWU]  K=1.5 Ti=10.0s
+PID SP (Target):  [■■■■■■■■■■■■■■■■----]  80.0°C | Mode: AUTO (←/→ 65..95°C)
+PID PV (Actual):  [■■■■■■■■■■■■■■■■----]  80.0°C | Err: +0.0°C (Peak: 80.4°C)
+PID MV (Output):  [■■■-----------------]  17.6%  | [0..100%] ↔ [1.20..4.51 GHz]
+========================================================================================
+```
 
 ---
 
@@ -281,6 +307,26 @@ If `sensors` shows `0 RPM` while the fan is visibly spinning due to an ACPI reso
 ---
 
 ## Changelog
+
+### V1.5 — 2026-12-24
+- **Upstream Mainline Sync (`hwmon-next` `cc8579924` / Linux `v7.4` & `v7.5-rc1`):**
+  - Synced `Current_in_Kernel/`, `Next_in_Kernel/`, and `linux-guenter-last` to `hwmon-for-v7.5-rc1` (`cc8579924`), incorporating the merged V1.4 2-patch series, `Yoga 9 2-in-1 14ILL10 (83LC)`, and Linux `v7.4` commit `50c9c7edca13` (dropping the phantom second fan on `IdeaPad 3 15ALC6 Ub / 82KU`).
+  - Added full `lore.kernel.org` archive (`Comments/5..10`) and created [`archive/UPSTREAM_Accepted_in_Kernel_2026_12_19/`](Lenovo_Drivers/Commits/Yogafan/archive/UPSTREAM_Accepted_in_Kernel_2026_12_19/) while preserving `2026_11_28` intact.
+- **Wave 1A `hwmon-next` 2-Patch Series & Legacy `6.x` Full Patch (Prepared in `Next_in_Kernel/`):**
+  - **Patch 1/2 (`0001`):** Drops the nonexistent second fan (`FA2S`) on `Lenovo Yoga 7 16ARP8 (83BS)` (`Fixes: 9c110a467686`), switching it to `yoga_8bit_fans_cfg` per Lenovo's Hardware Maintenance Manual.
+  - **Patch 2/2 (`0002`):** Adds 5 dual-fan Lenovo LOQ and Legion gaming platforms (6 `DMI_PRODUCT_FAMILY` entries: `LOQ 15IRH8 (82XV)`, `Legion 5 15ARH05H (82B1)`, `Legion 5 Pro 16ACH6 (82JS)`, `Legion Pro 5 16ARX8 (82WM)`, `Legion R9000P ARX8 (82WM)`, and `Legion 7 15ASH11 (83V9)`), reusing existing `yogafan_config` structs with zero new structs, and updates the `Documentation/hwmon/yogafan.rst` Hall of Fame with all DSDT/patch contributors.
+  - **Legacy `6.x` Full Patch (`Next_in_Kernel/full/0001-hwmon-yogafan-full-v1.5.patch`):** Standalone driver + documentation patch using `devm_kzalloc` for Linux `6.x` compatibility, dry-run verified against `linux-6.18.21`.
+- **Anti-Phantom-Fan Hardware Audit & Master Database Update ([`yogafan_v3_quirks_database.ods`](Lenovo_Drivers/Prototype/PSREF/yogafan_v3_quirks_database.ods)):**
+  - Audited all multi-fan entries against official Lenovo Hardware Maintenance Manuals (HMMs) and hardware teardowns: reclassified `IdeaPad 330-15IGM (81D1)` as `N/A (Fanless)` / `Not Compatible` (moved to `DSDT/_Not Compatible/`), dropped phantom 2nd EC fields (`FA2S`/`ERPM`) on 14 confirmed single-fan consumer models, and dropped the phantom 3rd EC field (`FASF`) on `Legion 7 15ASH11 (83V9)`, recording full source traceability in Col `T`.
+  - Integrated GitHub Issues `#28` (`Yoga Slim 7 14IMH9 / 83GM` → `_Not Compatible/` after full 26-SSDT audit: `H_EC` absent, `Q_EC` without ACPI fan fields) and `#29` (`IdeaPad Pro 5 14IMH9 / 83D2` → `_Not Compatible/`, `Q_EC` without ACPI fan fields / ITE IT5571 I2EC-only), plus direct upstream patch `Legion Pro 5 16IRX8 / Y9000P IRX8 (82WK)` (`Added`).
+  - Updated database totals to **946 pure x86 models** (`21 Added` • `42 To add` • `288 Not Compatible` • `1 To explore` • `0` formula errors • `0` non-clickable URLs) and **`100` audited DSDT entries** (all standardized with `(MTM)` folder suffixes).
+- **Documentation, Build Scripts & Monitor Updates:**
+  - Upgraded all 6 root kernel build scripts (`auto_compile*.sh` and `create-Kernel-From-Upstream.sh`) with `LOCALVERSION=""`, `BUILD_MARKER`, and `make -s kernelrelease` for generic, failure-proof `.deb` naming and installation across `-rc`, stable, Git, and legacy `6.x` trees.
+  - Updated all 5 Rust-enabled build scripts (`auto_compile_rust*.sh` and `create-Kernel-From-Upstream.sh`) with version-aware toolchain auto-selection: modern `7.x+` kernels use `LLVM=1` (Clang + ThinLTO) and modern `softfloat` target probing (`rustc >= 1.98` / `1.99.1` with `RUSTC_BOOTSTRAP=1 -Z unstable-options`) to enable `CONFIG_RUST` + DRM Panic QR code cleanly, while legacy `< 7.x` kernels without Rust automatically fall back to pure-C **GCC + GNU `ld`** (`CONFIG_LTO_NONE=y`), avoiding the `ld.lld 23+` `.rela` compressed boot linker error on `6.18.x`.
+  - Overhauled [`Tools/Utilities/compilation progress.sh`](Tools/Utilities/compilation%20progress.sh): fixed mid-build target/ETA estimation (blended cumulative + recent velocity), decoupled **1 s zero-I/O live telemetry** from a **30 s single-pass object-tree scan** (`90%+` less I/O), added `CC`/`LTO`/`Rust` header, `CPU Freq Bar` (true hardware boost max), `Peak Temp`, full phase detection (`RUSTC / BINDGEN`, `FINAL LINKING`, throttled `PACKAGING .DEB`), KDE completion notification, and an **Active Thermal PI Controller** (classical ISA/IEEE Positive-Feedback AWU with exact ZOH lag, bumpless transfer, auto `performance` + `boost=1` with guaranteed restore on exit, and a 3-bar `SP`/`PV`/`MV` PLC faceplate).
+  - Added explicit `82N7` hardware Kconfig switches across `auto_compile_rust_lenovo*.sh` (built-in NVMe, xHCI USB 3.1, I2C-HID touchpad; modular Type-C/UCSI dock, MediaTek MT7921E Wi-Fi/BT, and cross-version `<7.x`/`7.x` Realtek ALC287 + AMD ACP3x/DMIC audio).
+  - Upgraded [`Tools/Utilities/run_sashiko_local.sh`](Tools/Utilities/run_sashiko_local.sh) and consolidated static analysis docs into [`Tools/SasHiko/SASHIKO_HOWTO.md`](Tools/SasHiko/SASHIKO_HOWTO.md) (one-command 4-gate runner: silent API key loading, temporary `hwmon-next` git branch with automatic `EXIT` cleanup, `checkpatch --strict --codespell`, `sparse W=1` + `smatch` with matching `LLVM=1`, and full multi-stage `sashiko review --effort dynamic`).
+  - Restructured [`Lenovo_Drivers/ROADMAP.md`](Lenovo_Drivers/ROADMAP.md) into small, zero-phantom-fan-risk waves (`Wave 1A`–`Wave 3`), added the Anti-Phantom-Fan verification rule to [`Prototype/DSDT/README.md`](Lenovo_Drivers/Prototype/DSDT/README.md), and fixed `acpidump -n DSDT -b` / Windows `acpidump.exe` extraction commands across all guides.
 
 ### V1.4 — 2026-11-27
 - **Upstream `hwmon-next` 2-Patch Series (Anchored on `12c53b6b6`, Live-Verified on `7.4.0-rc4-yoga-amd64+`):**

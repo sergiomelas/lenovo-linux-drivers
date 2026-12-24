@@ -1,0 +1,23 @@
+From: Guenter Roeck <linux@roeck-us.net>
+To: Linus Torvalds <torvalds@linux-foundation.org>
+Cc: linux-hwmon@vger.kernel.org, linux-kernel@vger.kernel.org
+Subject: [GIT PULL] hwmon updates for v7.5-rc1
+Date: Fri, 18 Dec 2026 16:38:50 -0800
+Message-ID: <20261219003854.4015637-1-linux@roeck-us.net>
+Link: https://lore.kernel.org/all/20261219003854.4015637-1-linux@roeck-us.net/
+
+Hi Linus,
+
+Please pull hwmon updates for Linux v7.5-rc1 from signed tag:
+git://git.kernel.org/pub/scm/linux/kernel/git/groeck/linux-staging.git hwmon-for-v7.5-rc1
+up to commit cc857992480e1d4a9a945bbdcc3c63770cac488e.
+
+Relevant yogafan entries:
+LI-JIA-EN (1):
+  hwmon: (yogafan) Add support for Lenovo Yoga 9 2-in-1 14ILL10
+
+Sergio Melas (2):
+  hwmon: (yogafan) Support more than two fans and add 3rd fan for Legion Pro 7 16AFR10H
+  hwmon: (yogafan) Add support for additional Lenovo laptops
+
+(Pulled by Linus Torvalds on 2026-12-22 via pr-tracker-bot.)

@@ -1,0 +1,21 @@
+From: Guenter Roeck <linux@roeck-us.net>
+To: Linus Torvalds <torvalds@linux-foundation.org>
+Cc: linux-hwmon@vger.kernel.org, linux-kernel@vger.kernel.org
+Subject: [GIT PULL] hwmon updates for v7.4-final
+Date: Thu, 17 Dec 2026 07:52:51 -0800
+Message-ID: <20261217155251.2474614-1-linux@roeck-us.net>
+Link: https://lore.kernel.org/all/20261217155251.2474614-1-linux@roeck-us.net/
+
+Hi Linus,
+
+Please pull hwmon updates for Linux v7.4-final from signed tag:
+git://git.kernel.org/pub/scm/linux/kernel/git/groeck/linux-staging.git hwmon-for-v7.4-final
+
+Relevant yogafan entry:
+- yogafan: drop the nonexistent second fan on Lenovo IdeaPad 3 15ALC6 Ub in
+  the driver and Documentation/hwmon/yogafan.rst.
+
+Sourajyoti Basak (1):
+  hwmon: (yogafan) Drop nonexistent second fan on IdeaPad 3 15ALC6 Ub (50c9c7edca13)
+
+(Pulled by Linus on 2026-12-17 and released in Linux v7.4 on 2026-12-20.)

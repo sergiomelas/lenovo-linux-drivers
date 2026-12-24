@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
-# ==============================================================================
 # Prepare.sh - Generic Out-of-Tree Build Workspace Staging Suite
-# ==============================================================================
+
+##################################################################
+#                                                                #
+#      Out-of-Tree Build Workspace Staging Suite (Prepare.sh)    #
+#             Developed by Sergio Melas 2026                     #
+#                                                                #
+#                  Email: sergiomelas@gmail.com                  #
+#                      Released under GPL V2.0                   #
+#                                                                #
+##################################################################
 
 set -euo pipefail
 

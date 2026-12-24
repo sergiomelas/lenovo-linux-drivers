@@ -1,0 +1,19 @@
+All of lore.kernel.org help / color / mirror / Atom feed
+From: sashiko-bot@kernel.org
+To: "Sergio Melas" <sergiomelas@gmail.com>
+Cc: linux-hwmon@vger.kernel.org
+Subject: Re: [PATCH 0/2] hwmon: (yogafan) Support >2 fans and add additional Lenovo laptops
+Date: Fri, 27 Nov 2026 05:31:17 +0000 [thread overview]
+Message-ID: <sashiko-outbox-236650@kernel.org> (raw)
+In-Reply-To: <20261127052841.492895-1-sergiomelas@gmail.com>
+
+Sashiko has reviewed this 2-patch series and found no issues. -- Sashiko AI review · https://sashiko.dev/#/patchset/20261127052841.492895-1-sergiomelas@gmail.com
+prev parent replyother threads:[~2026-11-27 5:31 UTC|newest]
+Thread overview: 4+ messages / expand[flat|nested] mbox.gz Atom feed top
+2026-11-27 5:28 [PATCH 0/2] hwmon: (yogafan) Support >2 fans and add additional Lenovo laptops Sergio Melas
+2026-11-27 5:28 ` [PATCH 1/2] hwmon: (yogafan) Support more than two fans and add 3rd fan for Legion Pro 7 16AFR10H Sergio Melas
+2026-11-27 5:28 ` [PATCH 2/2] hwmon: (yogafan) Add support for additional Lenovo laptops Sergio Melas
+2026-11-27 5:31 ` sashiko-bot [this message]
+Reply instructions: You may reply publicly to this message via plain-text email using any one of the following methods: * Save the following mbox file, import it into your mail client, and reply-to-all from there: mbox Avoid top-posting and favor interleaved quoting: https://en.wikipedia.org/wiki/Posting_style#Interleaved_style * Reply using the --to, --cc, and --in-reply-to switches of git-send-email(1): git send-email \ --in-reply-to=sashiko-outbox-236650@kernel.org \ --to=sashiko-bot@kernel.org \ --cc=linux-hwmon@vger.kernel.org \ --cc=sashiko-reviews@lists.linux.dev \ --cc=sergiomelas@gmail.com \ /path/to/YOUR_REPLY https://kernel.org/pub/software/scm/git/docs/git-send-email.html * If your mail client supports setting the In-Reply-To header via mailto: links, try the mailto: link
+Be sure your reply has a
+Subject: header at the top and a blank line before the message body.This is an external index of several public inboxes, see mirroring instructions on how to clone and mirror all data and code used by this external index.

@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
-# ==============================================================================
 # Deploy.sh - Production Binary Injection, CRC32 XZ Packing & Initramfs Sync
-# ==============================================================================
+
+##################################################################
+#                                                                #
+#     Production Binary Injection & Initramfs Sync (Deploy.sh)   #
+#             Developed by Sergio Melas 2026                     #
+#                                                                #
+#                  Email: sergiomelas@gmail.com                  #
+#                      Released under GPL V2.0                   #
+#                                                                #
+##################################################################
 
 set -euo pipefail
 

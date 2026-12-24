@@ -1,0 +1,37 @@
+From 0b4c002899a494b4a1a12a6169dfa83eafd21106 Mon Sep 17 00:00:00 2001
+From: Sergio Melas <sergiomelas@gmail.com>
+Date: Fri, 25 Dec 2026 14:18:47 +0100
+Subject: [PATCH 0/2] hwmon: (yogafan) Fix Yoga 7 16ARP8 fan count and add Lenovo LOQ/Legion models
+
+Hi Guenter, all,
+
+This 2-patch series is based on hwmon-next (cc8579924):
+
+- Patch 1/2 drops the unused second fan channel on Lenovo Yoga 7 16ARP8
+  (83BS), similar to commit 50c9c7edca13 for the IdeaPad 3 15ALC6 Ub.
+  Checking the service manual showed this model only ships with one
+  physical fan.
+
+- Patch 2/2 adds five dual-fan Lenovo LOQ and Legion models (six DMI
+  entries, as 82WM is sold both as Legion Pro 5 16ARX8 and Legion R9000P
+  ARX8). The paths come from public DSDT/SSDT dumps (linuxhw/ACPI and
+  LenovoLegionLinux), checked against hardware manuals/teardowns to make
+  sure we only expose real fans (for instance, skipping the unused FASF
+  field on the dual-fan Legion 7 15ASH11). No new config structs are
+  needed.
+
+Best regards,
+Sergio
+
+Sergio Melas (2):
+  hwmon: (yogafan) Drop nonexistent second fan on Yoga 7 16ARP8
+  hwmon: (yogafan) Add support for additional Lenovo LOQ and Legion
+    laptops
+
+ Documentation/hwmon/yogafan.rst | 19 ++++++++++++-
+ drivers/hwmon/yogafan.c         | 48 +++++++++++++++++++++++++++++++++
+ 2 files changed, 66 insertions(+), 1 deletion(-)
+
+-- 
+2.55.0
+

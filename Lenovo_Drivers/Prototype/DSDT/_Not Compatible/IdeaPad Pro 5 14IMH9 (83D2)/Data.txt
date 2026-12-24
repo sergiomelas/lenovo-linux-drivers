@@ -1,0 +1,19 @@
+Model: IdeaPad Pro 5 14IMH9
+Machine Type (DMI_PRODUCT_NAME): 83D2
+Board: LNVNB161216
+BIOS: N8CN38WW (2025-12-27)
+CPU: Intel Core Ultra 7 155H (Meteor Lake)
+EC: ITE IT5571 (rev 0x02)
+Provider: dels07 (GitHub Issue #29)
+Link: https://github.com/sergiomelas/lenovo-linux-drivers/issues/29
+
+Status: Not Compatible with yogafan (No ACPI EC fan fields)
+Findings:
+- EC is \_SB.PC00.LPCB.Q_EC with ERAM mapped at 0xFE0B0300.
+- ERAM declares no fan RPM fields; offset 0x06 is unnamed and stays 0 under full load.
+- lenovo-wmi-other binds to DC2A8805, but BIOS lacks LENOVO_CAPABILITY_DATA_00 (no fans even with expose_all_fans=1).
+- Hardware tachometers are readable only via direct ITE IT5571 I2EC access on ports 0x4E/0x4F:
+  Fan 1: LSB 0x181E, MSB 0x181F
+  Fan 2: LSB 0x1820, MSB 0x1821
+  Formula: RPM = 2156250 / count (9.2 MHz EC clock, 2 pulses/rev).
+  Measured under load: ~4950 RPM (Fan 1), ~4830 RPM (Fan 2).

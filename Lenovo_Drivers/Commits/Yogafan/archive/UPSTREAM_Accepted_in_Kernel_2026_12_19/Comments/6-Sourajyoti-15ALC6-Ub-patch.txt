@@ -1,0 +1,27 @@
+From: Sourajyoti Basak <wiz28@protonmail.com>
+To: Sergio Melas <sergiomelas@gmail.com>, Guenter Roeck <linux@roeck-us.net>, Jonathan Corbet <corbet@lwn.net>, Shuah Khan <skhan@linuxfoundation.org>, Randy Dunlap <rdunlap@infradead.org>
+Cc: linux-hwmon@vger.kernel.org, linux-doc@vger.kernel.org
+Subject: [PATCH] hwmon: (yogafan) Drop nonexistent second fan on IdeaPad 3 15ALC6 Ub
+Date: Mon, 14 Dec 2026 10:46:46 +0530
+Message-ID: <20261214-yogafan-single-fan-v1-1-d2d40702b7b1@protonmail.com>
+Link: https://lore.kernel.org/all/20261214-yogafan-single-fan-v1-1-d2d40702b7b1@protonmail.com/
+
+The Lenovo IdeaPad 3 15ALC6 Ub (82KU) entry is configured with two fans,
+read from the FANS and FA2S EC fields. The machine has only one, so the
+driver exposes a fan2_input that always reads 0.
+
+Lenovo's part replacement guide for type 82KU lists a single system fan.
+Under CPU load, fan1 rose from 1900 to 3200 RPM while fan2 stayed at 0.
+
+Use the single fan configuration, which reads only FANS, and update the
+documentation table to match.
+
+Tested on my IdeaPad 3 15ALC6 Ub with hwmon-next (7.4-rc6): only fan1 is
+exposed.
+
+Fixes: b1c986faa7a9 ("hwmon: (yogafan) Add support for new Lenovo models")
+Signed-off-by: Sourajyoti Basak <wiz28@protonmail.com>
+
+Sashiko AI review (2026-12-14):
+  Message-ID: <sashiko-outbox-267839@kernel.org>
+  "Sashiko has reviewed this patch and found no issues."

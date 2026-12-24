@@ -1,6 +1,6 @@
 # Lenovo Fan Controller: Master Reference Database (Quick Reference)
 
-> **Author:** Sergio Melas (`sergiomelas@gmail.com`) | **Full 929-Model Sheet:** [`PSREF/yogafan_v3_quirks_database.ods`](PSREF/yogafan_v3_quirks_database.ods)
+> **Author:** Sergio Melas (`sergiomelas@gmail.com`) | **Full 946-Model Sheet:** [`PSREF/yogafan_v3_quirks_database.ods`](PSREF/yogafan_v3_quirks_database.ods)
 
 ---
 

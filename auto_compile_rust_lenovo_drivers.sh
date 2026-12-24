@@ -179,7 +179,34 @@ scripts/config --enable  CONFIG_AMD_SFH_HID                           # Needed f
 scripts/config --enable  CONFIG_HID_WACOM                             # Supports the internal stylus
 scripts/config --enable  CONFIG_HID_MULTITOUCH                        # Enables 10-point touch screen
 
-# 4. Rust Support (Auto-Detect for Legacy / Incompatible Toolchain Safety)
+# 4. Storage, Bus, Input & USB-C / Dock (Exact 82N7 Hardware)
+scripts/config --enable  CONFIG_BLK_DEV_NVME                          # Kingston NV1 NVMe SSD [2646:500f]
+scripts/config --module  CONFIG_I2C_PIIX4                             # AMD FCH SMBus Controller [1022:790b]
+scripts/config --enable  CONFIG_I2C_HID_ACPI                          # Synaptics SYNA2BA6 touchpad via I2C-HID
+scripts/config --enable  CONFIG_I2C_HID_CORE                          # Core I2C-HID transport
+scripts/config --enable  CONFIG_USB_XHCI_HCD                          # AMD Renoir/Cezanne USB 3.1 [1022:1639]
+scripts/config --enable  CONFIG_USB_XHCI_PCI                          # PCI glue for xHCI host controller
+scripts/config --module  CONFIG_TYPEC                                 # USB Type-C subsystem
+scripts/config --module  CONFIG_TYPEC_UCSI                            # USB Type-C Connector System Software Interface
+scripts/config --module  CONFIG_UCSI_ACPI                             # ACPI UCSI PD/Alt-Mode driver (Dell dock)
+
+# 5. Networking & Bluetooth (MediaTek MT7921 [14c3:7961])
+scripts/config --module  CONFIG_MT7921E                               # Wi-Fi 6 PCIe driver (Filogic 330)
+scripts/config --module  CONFIG_BT_HCIBTUSB                           # USB Bluetooth transport
+scripts/config --module  CONFIG_BT_MTK                                # MediaTek Bluetooth firmware/quirks
+
+# 6. Audio & Internal DMIC Array (Realtek ALC287 + AMD ACP3x)
+scripts/config --module  CONFIG_SND_HDA_INTEL                         # AMD Ryzen HD Audio [1022:15e3] & HDMI [1002:1637]
+scripts/config --module  CONFIG_SND_HDA_CODEC_REALTEK                 # Realtek ALC287 analog codec (kernel <7.x naming)
+scripts/config --module  CONFIG_SND_HDA_CODEC_ALC269                  # Realtek ALC287 modular split (kernel 7.x naming)
+scripts/config --module  CONFIG_SND_HDA_CODEC_HDMI                    # HDMI/DP audio support
+scripts/config --module  CONFIG_SND_HDA_CODEC_ATIHDMI                 # AMD R6xx HDMI codec (kernel 7.x naming)
+scripts/config --module  CONFIG_SND_SOC_AMD_ACP3x                     # AMD Audio Coprocessor [1022:15e2] base
+scripts/config --module  CONFIG_SND_SOC_AMD_RENOIR                    # AMD Renoir/Cezanne PDM DMIC support (snd_rn_pci_acp3x)
+scripts/config --module  CONFIG_SND_SOC_AMD_ACP_PCI                   # AMD ACP PCI glue
+scripts/config --module  CONFIG_SND_SOC_DMIC                          # Digital microphone array support
+
+# 7. Rust Support (Auto-Detect for Legacy / Incompatible Toolchain Safety)
 USE_RUST=false
 RUST_SKIP_REASON=""
 if [ "$ENABLE_RUST" = "n" ]; then
@@ -191,13 +218,13 @@ else
         RUST_SKIP_REASON="kernel tree has no Rust support (rust/Makefile missing)"
     elif ! make LLVM=1 rustavailable >/dev/null 2>&1; then
         RUST_SKIP_REASON="'make LLVM=1 rustavailable' failed for this kernel/toolchain"
-    elif [ -f "scripts/generate_rust_target.rs" ] && grep -q '"x86-softfloat"' scripts/generate_rust_target.rs; then
+    elif [ -f "scripts/generate_rust_target.rs" ] && grep -q '"x86-softfloat"' scripts/generate_rust_target.rs && ! grep -q '"softfloat"' scripts/generate_rust_target.rs; then
         # Probe whether installed rustc still accepts legacy 'x86-softfloat' ABI (removed in newer rustc)
         _tmp_rust_target="$(mktemp --suffix=.json)"
         cat > "$_tmp_rust_target" <<'JSONEOF'
 {"llvm-target":"x86_64-unknown-none","arch":"x86_64","data-layout":"e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128","target-pointer-width":64,"rustc-abi":"x86-softfloat"}
 JSONEOF
-        if rustc --print cfg --target "$_tmp_rust_target" >/dev/null 2>&1; then
+        if RUSTC_BOOTSTRAP=1 rustc -Z unstable-options --print cfg --target "$_tmp_rust_target" >/dev/null 2>&1; then
             USE_RUST=true
         else
             RUST_SKIP_REASON="kernel target spec uses legacy 'x86-softfloat' rejected by $(rustc --version 2>/dev/null || echo rustc)"
@@ -231,14 +258,29 @@ else
     scripts/config --enable  CONFIG_FONT_TER16x32                     # High-res 16x32 font
 fi
 
-# 6. Build Tweaks & Strict Debug Stripping
-scripts/config --set-val CONFIG_CC_IS_CLANG y                         # Force acknowledge Clang toolchain presence[cite: 14]
-scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG               # Validate architecture LTO capabilities[cite: 14]
-scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG_THIN          # Validate ThinLTO specific architecture support[cite: 14]
-scripts/config --enable  CONFIG_HAS_LTO_CLANG                         # Confirm toolchain LTO readiness[cite: 14]
-scripts/config --disable CONFIG_LTO_NONE                              # Turn off 'No LTO' choice[cite: 14]
-scripts/config --disable CONFIG_LTO_CLANG_FULL                        # Turn off Full LTO choice[cite: 14]
-scripts/config --enable  CONFIG_LTO_CLANG_THIN                        # Force enable ThinLTO choice[cite: 5, 6, 7, 8, 9, 10, 14]
+# 8. Build Tweaks, Toolchain Auto-Select & Strict Debug Stripping
+KERNEL_MAJOR=$(make -s kernelversion 2>/dev/null | cut -d. -f1)
+USE_LLVM=true
+MAKE_TOOLCHAIN_ARGS=(LLVM=1)
+if [ "$USE_RUST" = false ] && [ -n "$KERNEL_MAJOR" ] && [ "$KERNEL_MAJOR" -lt 7 ] 2>/dev/null; then
+    USE_LLVM=false
+    MAKE_TOOLCHAIN_ARGS=()
+    echo -e "${GOLD} Legacy kernel (${KERNEL_MAJOR}.x) without Rust — switching toolchain to GCC + GNU ld (avoids lld 23+ .rela boot error).${NC}"
+fi
+
+if [ "$USE_LLVM" = true ]; then
+    scripts/config --set-val CONFIG_CC_IS_CLANG y                     # Force acknowledge Clang toolchain presence
+    scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG           # Validate architecture LTO capabilities
+    scripts/config --enable  CONFIG_ARCH_SUPPORTS_LTO_CLANG_THIN      # Validate ThinLTO specific architecture support
+    scripts/config --enable  CONFIG_HAS_LTO_CLANG                     # Confirm toolchain LTO readiness
+    scripts/config --disable CONFIG_LTO_NONE                          # Turn off 'No LTO' choice
+    scripts/config --disable CONFIG_LTO_CLANG_FULL                    # Turn off Full LTO choice
+    scripts/config --enable  CONFIG_LTO_CLANG_THIN                    # Force enable ThinLTO choice
+else
+    scripts/config --disable CONFIG_LTO_CLANG_THIN                    # Disable Clang ThinLTO under GCC
+    scripts/config --disable CONFIG_LTO_CLANG_FULL                    # Disable Clang Full LTO under GCC
+    scripts/config --enable  CONFIG_LTO_NONE                          # Standard GCC build
+fi
 scripts/config --set-str CONFIG_LOCALVERSION "-$full_postfix"         # Identifies as -yoga-amd64[cite: 5, 6, 7, 8, 9, 10, 14]
 scripts/config --set-val CONFIG_LOCALVERSION_AUTO n                   # Cleaner versioning[cite: 14]
 scripts/config --undefine CONFIG_DEBUG_INFO                           # Strip primary debug symbols[cite: 14]
@@ -253,8 +295,8 @@ scripts/config --disable CONFIG_DEBUG_KERNEL                          # Disables
 scripts/config --disable CONFIG_SLUB_DEBUG                            # Speeds up memory allocation[cite: 14]
 # --- END OF OPTIMIZED MODULE CONFIGURATION ---
 
-if ! make LLVM=1 olddefconfig; then
-    echo -e "${RED}Error: 'make LLVM=1 olddefconfig' failed. Aborting.${NC}"
+if ! make "${MAKE_TOOLCHAIN_ARGS[@]}" olddefconfig; then
+    echo -e "${RED}Error: 'make ${MAKE_TOOLCHAIN_ARGS[*]} olddefconfig' failed. Aborting.${NC}"
     exit 1
 fi
 
@@ -263,11 +305,12 @@ VERSION_BASE=$(make kernelversion)
 FULL_VER="${VERSION_BASE}-${full_postfix}"
 PKG_VER="${VERSION_BASE}-${full_postfix}"
 
-echo -e "${BLUE}Starting Kernel Build (uname -r: ${FULL_VER}, Rust: ${USE_RUST})${NC}"
+echo -e "${BLUE}Starting Kernel Build (uname -r: ${FULL_VER}, Rust: ${USE_RUST}, Toolchain: $([ "$USE_LLVM" = true ] && echo LLVM || echo GCC))${NC}"
 
 # Compile using your naming logic
 # Compile using Clang/LLVM for native ThinLTO (and Rust when compatible)
-if ! make -j$(nproc) LLVM=1 bindeb-pkg \
+BUILD_MARKER=$(mktemp)
+if ! make -j$(nproc) "${MAKE_TOOLCHAIN_ARGS[@]}" LOCALVERSION="" bindeb-pkg \
     KDEB_PKGVERSION="${PKG_VER}" \
     KDEB_SOURCENAME=linux-upstream \
     DEBUG_INFO=n \
@@ -276,29 +319,45 @@ if ! make -j$(nproc) LLVM=1 bindeb-pkg \
     exit 1
 fi
 
+# Read exact built kernel release (matches uname -r on stable, -rc, git, and legacy trees)
+BUILT_REL=$(make -s LOCALVERSION="" kernelrelease 2>/dev/null || echo "${FULL_VER}")
+
 # Change to parent directory
-cd ../ || exit 1
+cd ../ || { rm -f "$BUILD_MARKER"; exit 1; }
 
-echo -e "${BLUE}Post-Processing: Cleaning up filenames...${NC}"
+echo -e "${BLUE}Post-Processing: Renaming built packages to ${BUILT_REL}...${NC}"
 
-# Perform the exact renaming to remove the redundant version_arch string
-# e.g., linux-image-VER_VER_amd64.deb -> linux-image-VER.deb
-mv "linux-image-${FULL_VER}_${PKG_VER}_${ARCH_SUFFIX}.deb" "linux-image-${FULL_VER}.deb" || exit 1
-mv "linux-headers-${FULL_VER}_${PKG_VER}_${ARCH_SUFFIX}.deb" "linux-headers-${FULL_VER}.deb" || exit 1
-mv "linux-libc-dev_${PKG_VER}_${ARCH_SUFFIX}.deb" "linux-libc-dev_${FULL_VER}.deb" || exit 1
+mapfile -t NEW_DEBS < <(find . -maxdepth 1 -type f -name "*.deb" -newer "$BUILD_MARKER" | sort)
+rm -f "$BUILD_MARKER"
 
-# Clean up
+if [ "${#NEW_DEBS[@]}" -eq 0 ]; then
+    echo -e "${RED}Error: No newly built .deb packages found for ${BUILT_REL}.${NC}"
+    exit 1
+fi
+
+INSTALL_DEBS=()
+for deb in "${NEW_DEBS[@]}"; do
+    base="$(basename "$deb")"
+    case "$base" in
+        linux-image-*.deb)    target="linux-image-${BUILT_REL}.deb" ;;
+        linux-headers-*.deb)  target="linux-headers-${BUILT_REL}.deb" ;;
+        linux-libc-dev_*.deb) target="linux-libc-dev_${BUILT_REL}.deb" ;;
+        *)                    target="$base" ;;
+    esac
+    [ "$base" != "$target" ] && mv -f "$base" "$target"
+    INSTALL_DEBS+=("$target")
+done
+
+# Clean up metadata files
 rm -f *.buildinfo *.changes
 
 # Install the cleaned packages
 sudo apt-mark unhold linux-libc-dev
-if ! sudo dpkg -i "linux-image-${FULL_VER}.deb" \
-                  "linux-headers-${FULL_VER}.deb" \
-                  "linux-libc-dev_${FULL_VER}.deb"; then
+if ! sudo dpkg -i "${INSTALL_DEBS[@]}"; then
     sudo apt-mark hold linux-libc-dev
-    echo -e "${RED}Error: dpkg installation failed for ${FULL_VER}.${NC}"
+    echo -e "${RED}Error: dpkg installation failed for ${BUILT_REL}.${NC}"
     exit 1
 fi
 sudo apt-mark hold linux-libc-dev
 
-echo -e "${CYAN}Success! kernel ${FULL_VER} installed.${NC}"
+echo -e "${CYAN}Success! Kernel ${BUILT_REL} installed.${NC}"

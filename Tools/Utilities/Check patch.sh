@@ -1,4 +1,15 @@
 #!/bin/bash
+# Check patch.sh
+
+##################################################################
+#                                                                #
+#                     Patch Diff Inspector                       #
+#             Developed by Sergio Melas 2026                     #
+#                                                                #
+#                  Email: sergiomelas@gmail.com                  #
+#                      Released under GPL V2.0                   #
+#                                                                #
+##################################################################
 
 PATCH=$1
 if [ -z "$1" ]; then echo "Usage: ./check.sh patch_name.patch"; exit 1; fi

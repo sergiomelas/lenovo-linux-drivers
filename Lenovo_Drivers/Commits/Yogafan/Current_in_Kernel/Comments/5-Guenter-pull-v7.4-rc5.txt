@@ -1,0 +1,22 @@
+From: Guenter Roeck <linux@roeck-us.net>
+To: Linus Torvalds <torvalds@linux-foundation.org>
+Cc: linux-hwmon@vger.kernel.org, linux-kernel@vger.kernel.org
+Subject: [GIT PULL] hwmon fixes for v7.4-rc5
+Date: Fri, 27 Nov 2026 17:50:38 -0800
+Message-ID: <20261128015038.3132946-1-linux@roeck-us.net>
+Link: https://lore.kernel.org/all/20261128015038.3132946-1-linux@roeck-us.net/
+
+Hi Linus,
+
+Please pull hwmon fixes for Linux v7.4-rc5 from signed tag:
+git://git.kernel.org/pub/scm/linux/kernel/git/groeck/linux-staging.git hwmon-for-v7.4-rc5
+
+Relevant yogafan entry:
+* Fix ACPI fan paths for the Lenovo Yoga Pro 7 14IAH10 in yogafan by using the
+  dual-fan FA1S/FA2S configuration instead of the nonexistent FANS path, and
+  update the driver documentation table to match.
+
+Navon John Lukose (1):
+  hwmon: (yogafan) Fix fan paths for Yoga Pro 7 14IAH10 (commit 03699c24d1ca)
+
+(Released in Linux 7.4-rc5 on 2026-11-29.)

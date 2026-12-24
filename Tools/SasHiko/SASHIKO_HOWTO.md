@@ -35,15 +35,14 @@ Example `~/.config/sashiko.toml`:
 ```toml
 [ai]
 provider = "gemini"
-model = "gemini-3.8-flash"
-max_input_tokens = 900000
+model = "gemini-3.5-flash-lite"
 
 [review]
 concurrency = 1
 ```
 
 > [!NOTE]
-> The default model written by `sashiko init` (`gemini-4-argon`) may hit Free Tier daily quota limits. Use `gemini-3.8-flash` (and `concurrency = 1` on Free Tier keys) or attach Cloud Billing in Google AI Studio.
+> On Free Tier Google AI Studio keys, standard/helium models (`gemini-4-helium`, `gemini-3.5-flash`, etc.) are capped at 20 requests/day (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`), which is too low for a full multi-stage review. Use `gemini-3.5-flash-lite` with `concurrency = 1` for free full multi-stage reviews, or attach a Google Cloud Billing account in Google AI Studio for `gemini-4-helium` / `gemini-4-carbon` / `pro` models.
 
 ## 4. API Key Configuration (Never Commit Keys to Git)
 
@@ -60,7 +59,34 @@ Obtain a key at https://aistudio.google.com/api-keys.
   export GEMINI_API_KEY="$LLM_API_KEY"
   ```
 
-## 5. Local Static Checks + Sashiko Review
+## 5. One-Command Automated Runner (Recommended)
+
+From the repository root (with `linux-guenter-last/linux-guenter-last` extracted and clean on `hwmon/hwmon-next`), run:
+
+```bash
+# Full multi-stage 4-gate check: git am + checkpatch + sparse W=1 + optional smatch + Sashiko AI review (--effort dynamic, NO --cheap)
+./Tools/Utilities/run_sashiko_local.sh
+
+# Static checks + patch extraction only (no API calls)
+./Tools/Utilities/run_sashiko_local.sh --no-ai
+
+# Override Gemini model (if Google Cloud Billing is enabled)
+./Tools/Utilities/run_sashiko_local.sh -m gemini-4-helium
+
+# Maximum reasoning effort across all review stages
+./Tools/Utilities/run_sashiko_local.sh --effort high
+
+# Fast single-stage review (less thorough, skips deep multi-stage cross-checks)
+./Tools/Utilities/run_sashiko_local.sh --cheap
+```
+
+What the runner does automatically:
+1. Silently loads `LLM_API_KEY` / `GEMINI_API_KEY` from `Tools/SasHiko/Key/Api Key Local SASHIKO.thx` (never prints the key).
+2. Creates a temporary git branch on `hwmon/hwmon-next` and applies `Lenovo_Drivers/Commits/Yogafan/Next_in_Kernel/diff/000[1-9]-*.patch` via `git am`.
+3. Runs `checkpatch.pl --strict --codespell`, `sparse` (`C=1 W=1`, if `.config` exists), optional `smatch`, and full multi-stage `sashiko review --project linux --effort dynamic hwmon/hwmon-next..HEAD` (no `--cheap`).
+4. Always restores `linux-guenter-last` back to its original clean branch via an `EXIT` trap (even on `Ctrl+C` or error).
+
+## 6. Manual Step-by-Step Static Checks + Sashiko Review
 
 Run from inside your patched kernel tree (anchored on `hwmon-next`):
 
@@ -75,8 +101,30 @@ make C=1 CF="-Wbitwise -Wnon-pointer-null" W=1 drivers/hwmon/yogafan.o
 # 3. Fast hwmon Sphinx doc check
 make SPHINXDIRS=hwmon htmldocs
 
-# 4. Sashiko AI review on your commit range
-sashiko review --project linux -m gemini-3.8-flash --cheap HEAD~2..HEAD
+# 4. Full multi-stage Sashiko AI review on your commit range (no --cheap)
+sashiko review --project linux -m gemini-3.5-flash-lite --effort dynamic HEAD~2..HEAD
 ```
 
 Useful flags: `--cheap` (fewer API turns), `--no-ai` (patch extraction check only), `--resume` (continue interrupted review), `--design` (series-level design check).
+
+## 7. Optional: Smatch Installation (Control-Flow & Overflow Engine)
+
+`run_sashiko_local.sh` automatically invokes `smatch` at Gate `[3/4]` if installed under `Tools/smatch/`:
+
+```bash
+sudo apt install -y coccinelle build-essential libssl-dev libelf-dev sqlite3 libsqlite3-dev
+cd Tools/
+git clone git://repo.or.cz/smatch.git
+cd smatch && make
+```
+
+Manual single-file check from inside the kernel tree:
+```bash
+../../Tools/smatch/smatch_scripts/kchecker drivers/hwmon/yogafan.c
+```
+
+## 8. Interpreting Static Analysis Results
+
+- **Checkpatch:** Aim for `total: 0 errors, 0 warnings, 0 checks` (on shallow clones, an `Unknown commit id` warning on a `Fixes:` tag is expected when the referenced commit predates the shallow depth).
+- **Sparse:** Watch for `warning: cast to restricted...` (missing `__le16` / `__u32` endian annotations) or `__iomem` address-space mismatches.
+- **Smatch:** Watch for `error: buffer overflow`, uninitialized variables, or `potential null dereference`.
